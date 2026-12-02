@@ -457,6 +457,9 @@
     <string name="chess_clock_pause">Duraklat</string>
     <string name="chess_clock_resume">Devam et</string>
     <string name="chess_clock_reset">Yeniden başla</string>
+    <string name="chess_clock_reset_confirm_title">Oyun yeniden başlatılsın mı?</string>
+    <string name="chess_clock_reset_confirm_text">Her iki oyuncunun süresi ve hamle sayısı başa döner.</string>
+    <string name="chess_clock_reset_confirm_cancel">İptal</string>
     <string name="chess_clock_settings">Süreyi değiştir</string>
     <string name="settings_use_graphic_icons">Grafik kullan</string>
     <string name="settings_use_graphic_icons_hint">Simge ana ekranında sade simgeler yerine renkli çizimli simgeler.</string>

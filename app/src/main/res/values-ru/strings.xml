@@ -463,6 +463,9 @@
     <string name="chess_clock_pause">Пауза</string>
     <string name="chess_clock_resume">Продолжить</string>
     <string name="chess_clock_reset">Начать заново</string>
+    <string name="chess_clock_reset_confirm_title">Начать партию заново?</string>
+    <string name="chess_clock_reset_confirm_text">Время обоих игроков и счётчик ходов вернутся к началу.</string>
+    <string name="chess_clock_reset_confirm_cancel">Отмена</string>
     <string name="chess_clock_settings">Изменить контроль</string>
     <string name="settings_use_graphic_icons">Использовать графику</string>
     <string name="settings_use_graphic_icons_hint">Цветные иллюстрированные значки на главном экране вместо простых.</string>

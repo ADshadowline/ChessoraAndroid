@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -34,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -198,8 +200,30 @@ private fun ClockBoard(
                 }
                 else -> Spacer(Modifier.height(48.dp))
             }
-            IconButton(onClick = onReset) {
+            // Ricomincia azzera i tempi della partita: si chiede conferma, perché un tocco
+            // involontario durante il gioco la farebbe perdere. Con l'orologio ancora da
+            // avviare non c'è niente da perdere e si azzera subito. Il tempo intanto continua
+            // a scorrere: annullando, la partita prosegue come se nulla fosse.
+            var confirmReset by rememberSaveable { mutableStateOf(false) }
+            IconButton(onClick = { if (state.phase == ClockPhase.READY) onReset() else confirmReset = true }) {
                 Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.chess_clock_reset), tint = controlTint)
+            }
+            if (confirmReset) {
+                AlertDialog(
+                    onDismissRequest = { confirmReset = false },
+                    title = { Text(stringResource(R.string.chess_clock_reset_confirm_title)) },
+                    text = { Text(stringResource(R.string.chess_clock_reset_confirm_text)) },
+                    confirmButton = {
+                        TextButton(onClick = { confirmReset = false; onReset() }) {
+                            Text(stringResource(R.string.chess_clock_reset))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmReset = false }) {
+                            Text(stringResource(R.string.chess_clock_reset_confirm_cancel))
+                        }
+                    },
+                )
             }
         }
         ClockHalf(state, ClockSide.BOTTOM, onPress, Modifier.weight(1f))
