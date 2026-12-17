@@ -206,12 +206,14 @@ interface ChessoraApi {
     @GET("api/event-types")
     suspend fun getEventTypes(): List<EventType>
 
-    /** [from]/[to] nel formato "yyyy-MM-dd", come richiesto dal server. */
+    /** [from]/[to] nel formato "yyyy-MM-dd", come richiesto dal server. [includeConcluded]
+     * true (ricerca nello storico) restituisce anche i tornei conclusi. */
     @GET("api/calendar")
     suspend fun getCalendar(
         @Query("club") club: String,
         @Query("from") from: String,
         @Query("to") to: String,
+        @Query("includeConcluded") includeConcluded: Boolean? = null,
     ): List<CalendarEvent>
 
     /** Bando di un evento non-torneo del calendario (il bando di un torneo è già
@@ -228,6 +230,7 @@ interface ChessoraApi {
     suspend fun getCalendarAllClubs(
         @Query("from") from: String,
         @Query("to") to: String,
+        @Query("includeConcluded") includeConcluded: Boolean? = null,
     ): List<CalendarEvent>
 
     // ---------- Classifica ----------

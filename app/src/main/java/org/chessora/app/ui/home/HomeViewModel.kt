@@ -122,12 +122,38 @@ class HomeViewModel(
      * di TUTTI i circoli invece che di uno solo. */
     fun load(club: String?) {
         if (hasLoadedOnce && loadedForClub == club && _state.value is UiState.Success) return
+        if (loadedForClub != club) _history.value = null
         loadedForClub = club
         hasLoadedOnce = true
         fetch(club)
     }
 
     fun retry(club: String?) = fetch(club)
+
+    /** Storico per la ricerca della sezione Eventi: ultimi [HISTORY_YEARS] anni fino alla
+     * fine della finestra dei prossimi eventi, tornei conclusi compresi, dal più recente al
+     * più vecchio. Caricato una sola volta, alla prima ricerca; null finché non arriva (o se
+     * la chiamata fallisce: la ricerca resta allora sui soli prossimi eventi). */
+    private val _history = MutableStateFlow<List<UpcomingEvent>?>(null)
+    val history: StateFlow<List<UpcomingEvent>?> = _history.asStateFlow()
+    private var historyLoading = false
+
+    fun loadHistory(club: String?) {
+        if (historyLoading || _history.value != null) return
+        historyLoading = true
+        viewModelScope.launch {
+            val isoDate = DateTimeFormatter.ISO_LOCAL_DATE
+            val today = LocalDate.now()
+            val from = today.minusYears(HISTORY_YEARS).format(isoDate)
+            val to = today.plusDays(WINDOW_DAYS).format(isoDate)
+            val result = if (club != null) repository.getCalendar(club, from, to, includeConcluded = true)
+            else repository.getCalendarAllClubs(from, to, includeConcluded = true)
+            if (club == loadedForClub) {
+                _history.value = result.getOrNull()?.let { events -> groupByEvent(events).sortedByDescending { it.startDateTime } }
+            }
+            historyLoading = false
+        }
+    }
 
     /** Richiamata quando la schermata torna in primo piano (vedi EventsListScreen,
      * LifecycleEventEffect ON_RESUME) - una (pre)iscrizione/ritiro fatta da
@@ -241,5 +267,6 @@ class HomeViewModel(
     private companion object {
         const val WINDOW_DAYS = 60L
         const val MAX_ITEMS = 40
+        const val HISTORY_YEARS = 5L
     }
 }

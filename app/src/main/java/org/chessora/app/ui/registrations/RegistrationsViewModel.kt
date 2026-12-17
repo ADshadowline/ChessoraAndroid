@@ -62,7 +62,8 @@ class RegistrationsViewModel(
 
         _state.value = repository.getMyPreRegistrations()
             .map { tornei ->
-                tornei.map { t ->
+                // Dal più recente al più vecchio (data di inizio ISO: l'ordine del testo è quello della data).
+                tornei.sortedByDescending { it.inizio }.map { t ->
                     TournamentRegistrationEntry(
                         id = t.id,
                         title = t.eventoNome,

@@ -205,6 +205,7 @@
 
     <!-- Home -->
     <string name="home_upcoming_appointments">Próximos eventos</string>
+    <string name="home_search_results">Resultados (también eventos pasados)</string>
     <string name="home_no_upcoming">No hay eventos programados.</string>
     <string name="home_no_results">No se encontraron eventos.</string>
     <string name="home_search_hint">Buscar un evento por nombre…</string>

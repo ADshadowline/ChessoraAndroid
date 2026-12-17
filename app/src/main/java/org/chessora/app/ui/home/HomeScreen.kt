@@ -242,9 +242,18 @@ fun EventsListScreen(club: String?, onOpenTournament: (Int) -> Unit) {
     // prima di aver toccato "Preiscriviti"/"Ritira".
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshRegisteredIds() }
 
+    // La ricerca cerca anche nello storico (tornei conclusi compresi), caricato alla prima ricerca.
+    val history by viewModel.history.collectAsState()
+    val searching = query.isNotBlank()
+    LaunchedEffect(searching, club) { if (searching) viewModel.loadHistory(club) }
+
     UiStateContent(state = state, onRetry = { viewModel.load(club) }) { data ->
-        val filtered = remember(data.upcoming, query) {
-            if (query.isBlank()) data.upcoming else data.upcoming.filter { it.title.contains(query, ignoreCase = true) }
+        // Senza ricerca: prossimi eventi in ordine cronologico. Con la ricerca: passati e
+        // futuri insieme, dal più recente al più vecchio.
+        val filtered = remember(data.upcoming, history, query) {
+            if (!searching) data.upcoming
+            else (history ?: data.upcoming.sortedByDescending { it.startDateTime })
+                .filter { it.title.contains(query.trim(), ignoreCase = true) }
         }
         val network = if (withNetwork) rememberNetworkEvents(query, listState) else null
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -264,7 +273,7 @@ fun EventsListScreen(club: String?, onOpenTournament: (Int) -> Unit) {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                     item(key = "club-header") {
                         Text(
-                            stringResource(R.string.home_upcoming_appointments),
+                            stringResource(if (searching) R.string.home_search_results else R.string.home_upcoming_appointments),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.padding(bottom = 8.dp),
                         )

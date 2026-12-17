@@ -210,6 +210,7 @@
 
     <!-- Home -->
     <string name="home_upcoming_appointments">Ближайшие события</string>
+    <string name="home_search_results">Результаты (включая прошедшие события)</string>
     <string name="home_no_upcoming">Нет запланированных событий.</string>
     <string name="home_no_results">События не найдены.</string>
     <string name="home_search_hint">Поиск события по названию…</string>

@@ -181,12 +181,12 @@ class ChessoraRepository(private val api: ChessoraApi) {
 
     suspend fun getEventTypes(): Result<List<EventType>> = safeCall { api.getEventTypes() }
 
-    suspend fun getCalendar(club: String, from: String, to: String): Result<List<CalendarEvent>> =
-        safeCall { api.getCalendar(club, from, to) }
+    suspend fun getCalendar(club: String, from: String, to: String, includeConcluded: Boolean = false): Result<List<CalendarEvent>> =
+        safeCall { api.getCalendar(club, from, to, if (includeConcluded) true else null) }
 
     /** Solo tornei, su tutti i circoli attivi - Home in "modalità piattaforma". */
-    suspend fun getCalendarAllClubs(from: String, to: String): Result<List<CalendarEvent>> =
-        safeCall { api.getCalendarAllClubs(from, to) }
+    suspend fun getCalendarAllClubs(from: String, to: String, includeConcluded: Boolean = false): Result<List<CalendarEvent>> =
+        safeCall { api.getCalendarAllClubs(from, to, if (includeConcluded) true else null) }
 
     suspend fun getEventoBando(id: Int, club: String): Result<EventoBandoInfo> =
         safeCall { api.getEventoBando(id, club) }
