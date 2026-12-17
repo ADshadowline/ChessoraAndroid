@@ -214,6 +214,10 @@ class ChessoraRepository(private val api: ChessoraApi) {
     suspend fun getOnlinePayment(id: Int): Result<OnlinePaymentStatus> =
         safeCall { api.getOnlinePayment(id) }
 
+    /** Il circolo ha collegato Satispay (simbolino nella barra con gli ID FIDE/FSI). */
+    suspend fun isClubSatispayEnabled(club: String): Result<Boolean> =
+        safeCall { api.getClubSatispayEnabled(club).enabled }
+
     suspend fun getRegisteredPlayers(id: Int): Result<List<RegisteredPlayer>> =
         safeCall { api.getRegisteredPlayers(id) }
 

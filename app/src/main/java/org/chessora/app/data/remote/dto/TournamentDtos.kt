@@ -96,4 +96,7 @@ data class RegisteredPlayer(
     val idFide: String? = null,
     val rating: Int,
     val idPlayer: Int? = null,
+    /** Dove è stata fatta la preiscrizione: "app", "tourn" o "vesus"; null se non si sa
+     * (preiscrizioni precedenti a quando il server ha iniziato a salvarlo). */
+    val source: String? = null,
 )

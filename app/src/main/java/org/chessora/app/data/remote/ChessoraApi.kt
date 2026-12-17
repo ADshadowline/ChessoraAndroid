@@ -464,6 +464,9 @@ interface ChessoraApi {
     @GET("api/pagamenti/{id}")
     suspend fun getOnlinePayment(@Path("id") id: Int): OnlinePaymentStatus
 
+    @GET("api/pagamenti/satispay/attivo")
+    suspend fun getClubSatispayEnabled(@Query("club") club: String): org.chessora.app.data.remote.dto.ClubSatispayEnabled
+
     /** Elenco pubblico dei preiscritti a un torneo (nessuna autenticazione richiesta) -
      * stesso endpoint usato dalla lista iscritti su tourn.chessora.org. */
     @GET("api/tornei/{id}/iscritti")

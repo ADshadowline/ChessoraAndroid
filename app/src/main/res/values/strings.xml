@@ -263,6 +263,9 @@
     <string name="tournament_no_registrants">Nessun iscritto per ora.</string>
     <string name="tournament_registrant_no_idfide">Senza ID FIDE</string>
     <string name="tournament_message_player">Scrivi un messaggio</string>
+    <string name="tournament_source_app">Preiscritto dall\'app</string>
+    <string name="tournament_source_tourn">Preiscritto da tourn.chessora.org</string>
+    <string name="club_satispay_enabled">Il circolo accetta pagamenti con Satispay</string>
 
     <!-- Errori generici -->
     <string name="error_generic">Qualcosa è andato storto. Riprova.</string>

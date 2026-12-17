@@ -13,6 +13,10 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.67.2", "dicembre 2026", listOf(
+        "Preiscritti: accanto all'ID FIDE un simbolino indica se la preiscrizione è stata fatta dall'app o da tourn.chessora.org.",
+        "Simbolo Satispay accanto agli ID FIDE/FSI quando il circolo accetta pagamenti con Satispay.",
+    )),
     AppRelease("1.67.1", "dicembre 2026", listOf(
         "Eventi: la ricerca trova anche i tornei passati e conclusi, mostrati dal più recente al più vecchio.",
         "I miei tornei: elenco ordinato dal più recente al più vecchio.",

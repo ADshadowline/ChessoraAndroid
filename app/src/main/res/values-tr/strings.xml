@@ -255,6 +255,9 @@
     <string name="tournament_no_registrants">Henüz kayıtlı yok.</string>
     <string name="tournament_registrant_no_idfide">FIDE ID yok</string>
     <string name="tournament_message_player">Mesaj gönder</string>
+    <string name="tournament_source_app">Uygulamadan ön kayıt</string>
+    <string name="tournament_source_tourn">tourn.chessora.org üzerinden ön kayıt</string>
+    <string name="club_satispay_enabled">Kulüp Satispay ile ödeme kabul ediyor</string>
 
     <!-- Generic errors -->
     <string name="error_generic">Bir şeyler ters gitti. Tekrar deneyin.</string>

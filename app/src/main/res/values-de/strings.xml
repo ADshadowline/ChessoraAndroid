@@ -255,6 +255,9 @@
     <string name="tournament_no_registrants">Noch keine Anmeldungen.</string>
     <string name="tournament_registrant_no_idfide">Ohne FIDE-ID</string>
     <string name="tournament_message_player">Nachricht senden</string>
+    <string name="tournament_source_app">Über die App vorangemeldet</string>
+    <string name="tournament_source_tourn">Über tourn.chessora.org vorangemeldet</string>
+    <string name="club_satispay_enabled">Der Verein akzeptiert Zahlungen mit Satispay</string>
 
     <!-- Generic errors -->
     <string name="error_generic">Etwas ist schiefgelaufen. Bitte versuche es erneut.</string>

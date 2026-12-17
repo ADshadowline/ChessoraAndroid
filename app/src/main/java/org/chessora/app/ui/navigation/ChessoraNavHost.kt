@@ -3,6 +3,10 @@ package org.chessora.app.ui.navigation
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -247,6 +251,14 @@ fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    // Simbolino Satispay nella barra con gli ID FIDE/FSI: il circolo scelto ha collegato Satispay.
+    var clubHasSatispay by remember { mutableStateOf(false) }
+    LaunchedEffect(selectedClub) {
+        val club = selectedClub?.takeIf { it != ClubPreferences.PLATFORM_CLUB_CODE }
+        clubHasSatispay = club != null &&
+            (context.applicationContext as org.chessora.app.ChessoraApplication).repository.isClubSatispayEnabled(club).getOrNull() == true
+    }
+
     // Un torneo può essere (pre)iscritto/ritirato da TournamentDetailScreen, un
     // ViewModel diverso da questo: senza un refresh esplicito il badge sull'icona
     // "Iscrizioni ai tornei" (sotto e in HomeScreen) resterebbe indietro finché non si
@@ -267,6 +279,7 @@ fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int
                     identifiedPlayerName = identifiedPlayerName,
                     identifiedIdFide = identifiedIdFide,
                     identifiedIdFsi = identifiedIdFsi,
+                    clubHasSatispay = clubHasSatispay,
                     isTournamentManager = isTournamentManager,
                     // Nessun login/gestione nativa in app (nessun account con password
                     // esiste qui) - apre il wizard nel browser, dove il gestore usa le sue
@@ -896,6 +909,7 @@ private fun ClubBrandingTopBar(
     identifiedPlayerName: String? = null,
     identifiedIdFide: Int? = null,
     identifiedIdFsi: Int? = null,
+    clubHasSatispay: Boolean = false,
     isTournamentManager: Boolean = false,
     onManageTournamentsClick: () -> Unit = {},
     /** Icona Home a sinistra del nome del circolo: null sulla Home stessa (non serve). */
@@ -955,6 +969,7 @@ private fun ClubBrandingTopBar(
                     idFsi = identifiedIdFsi,
                     modifier = Modifier.weight(1f),
                 )
+                if (clubHasSatispay) SatispayMark()
                 if (isTournamentManager) {
                     Icon(
                         imageVector = Icons.Default.EmojiEvents,
@@ -968,6 +983,23 @@ private fun ClubBrandingTopBar(
                 }
             }
         }
+    }
+}
+
+/** Simbolino "il circolo accetta Satispay": cerchio rosso con la S, a destra degli ID FIDE/FSI. */
+@Composable
+private fun SatispayMark() {
+    val description = stringResource(R.string.club_satispay_enabled)
+    Box(
+        modifier = Modifier
+            .padding(start = 6.dp)
+            .size(18.dp)
+            .background(androidx.compose.ui.graphics.Color(0xFFF94C43), androidx.compose.foundation.shape.CircleShape)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("S", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold,
+            fontSize = 11.sp, lineHeight = 11.sp)
     }
 }
 

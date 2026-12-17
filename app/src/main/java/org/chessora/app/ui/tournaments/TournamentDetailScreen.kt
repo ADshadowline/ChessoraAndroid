@@ -4,8 +4,10 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +18,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -408,10 +416,13 @@ private fun RegistrantsList(registrants: List<RegisteredPlayer>?, loading: Boole
                 ) {
                     Column {
                         Text(player.name, style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            player.idFide ?: stringResource(R.string.tournament_registrant_no_idfide),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                player.idFide ?: stringResource(R.string.tournament_registrant_no_idfide),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            RegistrationSourceIcon(player.source)
+                        }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (player.idPlayer != null) {
@@ -426,6 +437,25 @@ private fun RegistrantsList(registrants: List<RegisteredPlayer>?, loading: Boole
                     }
                 }
             }
+        }
+    }
+}
+
+/** Simbolino accanto all'ID FIDE: dove è stata fatta la preiscrizione (app, tourn o Vesus).
+ * Niente simbolo se non si sa (preiscrizioni più vecchie). */
+@Composable
+private fun RegistrationSourceIcon(source: String?) {
+    val tint = MaterialTheme.colorScheme.onSurfaceVariant
+    val modifier = Modifier.padding(start = 6.dp).size(14.dp)
+    when (source) {
+        "app" -> Icon(Icons.Filled.PhoneAndroid, contentDescription = stringResource(R.string.tournament_source_app), tint = tint, modifier = modifier)
+        "tourn" -> Icon(Icons.Filled.Language, contentDescription = stringResource(R.string.tournament_source_tourn), tint = tint, modifier = modifier)
+        "vesus" -> Box(
+            modifier = modifier.border(1.dp, tint, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("V", color = tint, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { contentDescription = "Vesus" })
         }
     }
 }

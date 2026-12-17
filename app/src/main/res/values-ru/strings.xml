@@ -261,6 +261,9 @@
     <string name="tournament_no_registrants">Пока нет участников.</string>
     <string name="tournament_registrant_no_idfide">Без ID ФИДЕ</string>
     <string name="tournament_message_player">Написать сообщение</string>
+    <string name="tournament_source_app">Предрегистрация из приложения</string>
+    <string name="tournament_source_tourn">Предрегистрация на tourn.chessora.org</string>
+    <string name="club_satispay_enabled">Клуб принимает оплату через Satispay</string>
 
     <!-- Generic errors -->
     <string name="error_generic">Что-то пошло не так. Повторите попытку.</string>

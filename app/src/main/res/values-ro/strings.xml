@@ -258,6 +258,9 @@
     <string name="tournament_no_registrants">Niciun înscris până acum.</string>
     <string name="tournament_registrant_no_idfide">Fără ID FIDE</string>
     <string name="tournament_message_player">Trimite un mesaj</string>
+    <string name="tournament_source_app">Preînscris din aplicație</string>
+    <string name="tournament_source_tourn">Preînscris pe tourn.chessora.org</string>
+    <string name="club_satispay_enabled">Clubul acceptă plăți cu Satispay</string>
 
     <!-- Generic errors -->
     <string name="error_generic">Ceva nu a mers bine. Încearcă din nou.</string>

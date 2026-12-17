@@ -30,6 +30,10 @@ data class StartedPayment(
     val currency: String = "EUR",
 )
 
+/** GET api/pagamenti/satispay/attivo?club=...: il circolo ha collegato Satispay. */
+@Serializable
+data class ClubSatispayEnabled(val enabled: Boolean = false)
+
 /** GET api/pagamenti/{id}: stato riletto dal server presso Satispay. */
 @Serializable
 data class OnlinePaymentStatus(
