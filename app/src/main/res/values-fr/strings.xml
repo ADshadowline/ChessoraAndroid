@@ -336,6 +336,8 @@
     <string name="login_email_title">Connexion</string>
     <string name="login_email_field_label">E-mail</string>
     <string name="login_password_label">Mot de passe</string>
+    <string name="login_remember_email_password">Mémoriser l\'e-mail et le mot de passe sur ce téléphone</string>
+    <string name="login_remember_fide_password">Mémoriser l\'ID FIDE et le mot de passe sur ce téléphone</string>
     <string name="login_submit">Se connecter</string>
     <string name="login_forgot_password">Mot de passe oublié ?</string>
     <string name="login_email_not_confirmed">Vous devez d\'abord confirmer votre e-mail.</string>

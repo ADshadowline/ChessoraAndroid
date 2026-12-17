@@ -13,6 +13,13 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.67.4", "dicembre 2026", listOf(
+        "Accesso con password: spunta \"Ricorda su questo telefono\" per non dover riscrivere email (o ID FIDE) e password. La password resta cifrata sul telefono.",
+        "Pulsante \"Paga con Satispay\" nei colori di Satispay, con il logo.",
+    )),
+    AppRelease("1.67.3", "dicembre 2026", listOf(
+        "Il circolo che accetta Satispay è indicato con il logo Satispay accanto agli ID FIDE/FSI.",
+    )),
     AppRelease("1.67.2", "dicembre 2026", listOf(
         "Preiscritti: accanto all'ID FIDE un simbolino indica se la preiscrizione è stata fatta dall'app o da tourn.chessora.org.",
         "Simbolo Satispay accanto agli ID FIDE/FSI quando il circolo accetta pagamenti con Satispay.",

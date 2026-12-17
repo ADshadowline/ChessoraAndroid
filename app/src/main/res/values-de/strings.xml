@@ -335,6 +335,8 @@
     <string name="login_email_title">Anmelden</string>
     <string name="login_email_field_label">E-Mail</string>
     <string name="login_password_label">Passwort</string>
+    <string name="login_remember_email_password">E-Mail und Passwort auf diesem Telefon speichern</string>
+    <string name="login_remember_fide_password">FIDE-ID und Passwort auf diesem Telefon speichern</string>
     <string name="login_submit">Anmelden</string>
     <string name="login_forgot_password">Passwort vergessen?</string>
     <string name="login_email_not_confirmed">Du musst zuerst deine E-Mail-Adresse bestätigen.</string>

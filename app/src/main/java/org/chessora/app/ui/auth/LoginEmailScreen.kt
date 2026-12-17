@@ -48,11 +48,26 @@ fun LoginEmailScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
+    // "Ricorda email e password": precompila i campi con quelle salvate (cifrate) sul telefono.
+    val savedCredentials = remember { org.chessora.app.data.local.SavedCredentials(context) }
+    var rememberCredentials by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        savedCredentials.load(SAVED_KIND_EMAIL)?.let {
+            if (email.isEmpty() && password.isEmpty()) { email = it.user; password = it.password }
+            rememberCredentials = true
+        }
+    }
+    // Salvate (o tolte) solo dopo un accesso riuscito, mai credenziali sbagliate.
+    suspend fun storeCredentials() {
+        if (isRegistering) return
+        if (rememberCredentials) savedCredentials.save(SAVED_KIND_EMAIL, email.trim(), password)
+        else savedCredentials.clear(SAVED_KIND_EMAIL)
+    }
 
     LaunchedEffect(step) {
         when (val current = step) {
-            is LoginEmailStep.LoggedIn -> onLoggedIn()
-            is LoginEmailStep.NeedsProfile -> onNeedsProfile()
+            is LoginEmailStep.LoggedIn -> { storeCredentials(); onLoggedIn() }
+            is LoginEmailStep.NeedsProfile -> { storeCredentials(); onNeedsProfile() }
             is LoginEmailStep.Registered -> onRegistered(current.email)
             else -> Unit
         }
@@ -89,6 +104,12 @@ fun LoginEmailScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
+            )
+        } else {
+            RememberCredentialsCheckbox(
+                checked = rememberCredentials,
+                onCheckedChange = { rememberCredentials = it },
+                label = stringResource(R.string.login_remember_email_password),
             )
         }
 
@@ -136,3 +157,5 @@ fun LoginEmailScreen(
         }
     }
 }
+
+private const val SAVED_KIND_EMAIL = "email"

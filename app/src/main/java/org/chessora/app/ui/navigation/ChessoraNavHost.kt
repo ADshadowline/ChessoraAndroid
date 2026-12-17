@@ -986,20 +986,22 @@ private fun ClubBrandingTopBar(
     }
 }
 
-/** Simbolino "il circolo accetta Satispay": cerchio rosso con la S, a destra degli ID FIDE/FSI. */
+/** Simbolino "il circolo accetta Satispay": il simbolo ufficiale (res/drawable/ic_satispay.xml)
+ * su un tondo bianco, che lo stacca dallo sfondo colorato della barra con gli ID FIDE/FSI. */
 @Composable
 private fun SatispayMark() {
-    val description = stringResource(R.string.club_satispay_enabled)
     Box(
         modifier = Modifier
             .padding(start = 6.dp)
-            .size(18.dp)
-            .background(androidx.compose.ui.graphics.Color(0xFFF94C43), androidx.compose.foundation.shape.CircleShape)
-            .semantics { contentDescription = description },
+            .size(20.dp)
+            .background(androidx.compose.ui.graphics.Color.White, androidx.compose.foundation.shape.CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text("S", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold,
-            fontSize = 11.sp, lineHeight = 11.sp)
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_satispay),
+            contentDescription = stringResource(R.string.club_satispay_enabled),
+            modifier = Modifier.size(14.dp),
+        )
     }
 }
 

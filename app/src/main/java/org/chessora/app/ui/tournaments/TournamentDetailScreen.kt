@@ -60,7 +60,8 @@ import org.chessora.app.data.remote.dto.TournamentSummary
 import org.chessora.app.ui.common.UiStateContent
 import org.chessora.app.ui.common.chessoraViewModel
 
-private val TIPOLOGIA_LABELS = mapOf(0 to "Individuale", 1 to "A squadre", 2 to "CIS")
+private val SatispayRed = androidx.compose.ui.graphics.Color(0xFFFF3D00)
+private val TIPOLOGIA_LABELS =mapOf(0 to "Individuale", 1 to "A squadre", 2 to "CIS")
 private val TEMPO_LABELS = mapOf(0 to "Standard", 1 to "Rapid", 2 to "Blitz", 3 to "Corrispondenza")
 private val dateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ITALIAN)
 
@@ -371,11 +372,34 @@ private fun FeePaymentCard(fee: TournamentFeeInfo, paying: Boolean, onPay: () ->
                         Text(stringResource(R.string.payment_fee_pending), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                     }
                     if (fee.satispayAvailable && fee.due > 0.0) {
-                        Button(onClick = onPay, enabled = !paying, modifier = Modifier.padding(top = 10.dp).fillMaxWidth()) {
+                        // Colori di Satispay: rosso del marchio (#FF3D00, lo stesso di res/drawable/
+                        // ic_satispay.xml) con il simbolo e il testo in bianco.
+                        Button(
+                            onClick = onPay,
+                            enabled = !paying,
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                containerColor = SatispayRed,
+                                contentColor = androidx.compose.ui.graphics.Color.White,
+                                disabledContainerColor = SatispayRed.copy(alpha = 0.6f),
+                                disabledContentColor = androidx.compose.ui.graphics.Color.White,
+                            ),
+                            modifier = Modifier.padding(top = 10.dp).fillMaxWidth(),
+                        ) {
                             if (paying) {
-                                CircularProgressIndicator(modifier = Modifier.padding(end = 10.dp).size(16.dp), strokeWidth = 2.dp)
+                                CircularProgressIndicator(
+                                    color = androidx.compose.ui.graphics.Color.White,
+                                    modifier = Modifier.padding(end = 10.dp).size(16.dp),
+                                    strokeWidth = 2.dp,
+                                )
+                            } else {
+                                Icon(
+                                    androidx.compose.ui.res.painterResource(R.drawable.ic_satispay),
+                                    contentDescription = null,
+                                    tint = androidx.compose.ui.graphics.Color.White,
+                                    modifier = Modifier.padding(end = 10.dp).size(18.dp),
+                                )
                             }
-                            Text(stringResource(R.string.payment_pay_satispay, formatMoney(fee.due, fee.currency)))
+                            Text(stringResource(R.string.payment_pay_satispay, formatMoney(fee.due, fee.currency)), fontWeight = FontWeight.Bold)
                         }
                     } else if (fee.due > 0.0) {
                         Text(stringResource(R.string.payment_fee_on_site), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))

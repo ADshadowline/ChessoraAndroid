@@ -348,6 +348,8 @@
     <string name="login_email_title">Accedi</string>
     <string name="login_email_field_label">Email</string>
     <string name="login_password_label">Password</string>
+    <string name="login_remember_email_password">Ricorda email e password su questo telefono</string>
+    <string name="login_remember_fide_password">Ricorda ID FIDE e password su questo telefono</string>
     <string name="login_submit">Accedi</string>
     <string name="login_forgot_password">Password dimenticata?</string>
     <string name="login_email_not_confirmed">Devi prima confermare la tua email.</string>

@@ -60,9 +60,28 @@ fun LoginFideScreen(onLoggedIn: () -> Unit, onRegistered: (email: String) -> Uni
     var clubQuery by rememberSaveable { mutableStateOf("") }
     var rosterQuery by rememberSaveable { mutableStateOf("") }
 
+    // "Ricorda ID FIDE e password": precompila con quelli salvati (cifrati) sul telefono.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val savedCredentials = remember { org.chessora.app.data.local.SavedCredentials(context) }
+    var rememberCredentials by rememberSaveable { mutableStateOf(false) }
+    var loggedInWithPassword by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        savedCredentials.load(SAVED_KIND_FIDE)?.let {
+            if (idFideInput.isEmpty()) { idFideInput = it.user; password = it.password }
+            rememberCredentials = true
+        }
+    }
+
     LaunchedEffect(phase) {
         when (val current = phase) {
-            is FideUiPhase.LoggedIn -> onLoggedIn()
+            is FideUiPhase.LoggedIn -> {
+                // Solo per l'accesso con password (non per una registrazione appena fatta).
+                if (loggedInWithPassword) {
+                    if (rememberCredentials) savedCredentials.save(SAVED_KIND_FIDE, idFideInput.trim(), password)
+                    else savedCredentials.clear(SAVED_KIND_FIDE)
+                }
+                onLoggedIn()
+            }
             is FideUiPhase.Registered -> onRegistered(email)
             else -> Unit
         }
@@ -115,7 +134,12 @@ fun LoginFideScreen(onLoggedIn: () -> Unit, onRegistered: (email: String) -> Uni
                     label = stringResource(R.string.login_password_label),
                     modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
                 )
-                Button(onClick = { viewModel.loginWithPassword(password) }, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                RememberCredentialsCheckbox(
+                    checked = rememberCredentials,
+                    onCheckedChange = { rememberCredentials = it },
+                    label = stringResource(R.string.login_remember_fide_password),
+                )
+                Button(onClick = { loggedInWithPassword = true; viewModel.loginWithPassword(password) }, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                     Text(stringResource(R.string.login_submit))
                 }
             }
@@ -239,3 +263,5 @@ private fun RosterPickerList(roster: List<ClubRosterEntryDto>, query: String, on
         }
     }
 }
+
+private const val SAVED_KIND_FIDE = "fide"

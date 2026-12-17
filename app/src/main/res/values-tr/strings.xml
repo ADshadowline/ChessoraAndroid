@@ -335,6 +335,8 @@
     <string name="login_email_title">Giriş yap</string>
     <string name="login_email_field_label">E-posta</string>
     <string name="login_password_label">Şifre</string>
+    <string name="login_remember_email_password">E-posta ve şifreyi bu telefonda hatırla</string>
+    <string name="login_remember_fide_password">FIDE kimliği ve şifreyi bu telefonda hatırla</string>
     <string name="login_submit">Giriş yap</string>
     <string name="login_forgot_password">Şifrenizi mi unuttunuz?</string>
     <string name="login_email_not_confirmed">Önce e-postanızı onaylamanız gerekiyor.</string>

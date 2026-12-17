@@ -338,6 +338,8 @@
     <string name="login_email_title">Conectare</string>
     <string name="login_email_field_label">Email</string>
     <string name="login_password_label">Parolă</string>
+    <string name="login_remember_email_password">Reține emailul și parola pe acest telefon</string>
+    <string name="login_remember_fide_password">Reține ID-ul FIDE și parola pe acest telefon</string>
     <string name="login_submit">Conectare</string>
     <string name="login_forgot_password">Ai uitat parola?</string>
     <string name="login_email_not_confirmed">Trebuie mai întâi să îți confirmi emailul.</string>
