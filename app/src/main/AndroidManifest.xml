@@ -42,6 +42,24 @@
             </intent-filter>
         </activity>
 
+        <!-- Rientro da Satispay: www.chessora.org/app/pagamento.html apre
+             chessora://pagamento?id=N, questa Activity invisibile riporta in primo piano
+             l'app (vedi PaymentReturnActivity.kt). -->
+        <activity
+            android:name=".PaymentReturnActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="chessora" android:host="pagamento" />
+            </intent-filter>
+        </activity>
+
         <!-- Per passare all'app fotocamera di sistema il file in cui salvare la foto da
              mandare in chat (cache/camera, vedi res/xml/file_paths.xml). -->
         <provider

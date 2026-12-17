@@ -508,4 +508,13 @@
     <string name="chat_pdf_title">Partite (PDF)</string>
     <string name="chat_pdf_open">Tocca per aprire</string>
     <string name="chat_pdf_open_failed">Impossibile aprire il PDF.</string>
+    <string name="payment_fee_amount">Quota d\'iscrizione: %1$s</string>
+    <string name="payment_fee_paid">Quota pagata</string>
+    <string name="payment_fee_partial">Già versati %1$s, restano %2$s</string>
+    <string name="payment_fee_pending">Pagamento in verifica…</string>
+    <string name="payment_fee_exempt">Quota non dovuta (indicato dall\'organizzatore)</string>
+    <string name="payment_fee_on_site">Il saldo si paga in sede</string>
+    <string name="payment_pay_satispay">Paga con Satispay %1$s</string>
+    <string name="payment_satispay_success">Pagamento ricevuto, grazie!</string>
+    <string name="payment_satispay_canceled">Pagamento non completato</string>
 </resources>

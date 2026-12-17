@@ -39,12 +39,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.chessora.app.R
 import org.chessora.app.data.remote.NetworkModule
 import org.chessora.app.data.remote.dto.RegisteredPlayer
+import org.chessora.app.data.remote.dto.TournamentFeeInfo
 import org.chessora.app.data.remote.dto.TournamentSummary
 import org.chessora.app.ui.common.UiStateContent
 import org.chessora.app.ui.common.chessoraViewModel
@@ -70,9 +73,20 @@ fun TournamentDetailScreen(
     val registering by viewModel.registering.collectAsState()
     val registeredPlayers by viewModel.registeredPlayers.collectAsState()
     val loadingRegisteredPlayers by viewModel.loadingRegisteredPlayers.collectAsState()
+    val fees by viewModel.fees.collectAsState()
+    val paying by viewModel.paying.collectAsState()
     val context = LocalContext.current
+    val paidMessage = stringResource(R.string.payment_satispay_success)
+    val canceledMessage = stringResource(R.string.payment_satispay_canceled)
 
     LaunchedEffect(idTournament) { viewModel.load(idTournament) }
+    // Rientro dalla pagina/app Satispay (anche tramite chessora://pagamento, vedi
+    // PaymentReturnActivity): se c'era un pagamento in sospeso se ne controlla l'esito.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.checkPendingPayment { paid ->
+            Toast.makeText(context, if (paid) paidMessage else canceledMessage, Toast.LENGTH_LONG).show()
+        }
+    }
 
     UiStateContent(state = state, onRetry = { viewModel.load(idTournament) }) { data ->
         Column(
@@ -116,6 +130,22 @@ fun TournamentDetailScreen(
                         }
                     },
                 )
+                val fee = fees[option.tournament.id]
+                if (option.isRegistered && fee != null) {
+                    FeePaymentCard(
+                        fee = fee,
+                        paying = paying,
+                        onPay = {
+                            viewModel.payWithSatispay(
+                                option.tournament.id,
+                                openUrl = { url ->
+                                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                },
+                                onError = { error -> Toast.makeText(context, error, Toast.LENGTH_LONG).show() },
+                            )
+                        },
+                    )
+                }
             }
         }
     }
@@ -296,6 +326,61 @@ private fun TournamentOptionCard(
             }
         }
     }
+}
+
+/** Quota d'iscrizione del torneo a cui si è preiscritti: importo calcolato dal server, già
+ * versato, e "Paga con Satispay" se il circolo ha collegato Satispay e resta qualcosa da
+ * pagare. Nascosta se non c'è nessuna quota da mostrare. */
+@Composable
+private fun FeePaymentCard(fee: TournamentFeeInfo, paying: Boolean, onPay: () -> Unit) {
+    val amount = fee.amount
+    if (amount == null && fee.alreadyPaid <= 0.0) return
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            if (amount != null) {
+                Text(
+                    stringResource(R.string.payment_fee_amount, formatMoney(amount, fee.currency)),
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            when {
+                fee.notPaid -> Text(stringResource(R.string.payment_fee_exempt), style = MaterialTheme.typography.bodySmall)
+                fee.due <= 0.0 && fee.alreadyPaid > 0.0 -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 6.dp).size(18.dp))
+                    Text(stringResource(R.string.payment_fee_paid), style = MaterialTheme.typography.bodyMedium)
+                }
+                else -> {
+                    if (fee.alreadyPaid > 0.0) {
+                        Text(
+                            stringResource(R.string.payment_fee_partial, formatMoney(fee.alreadyPaid, fee.currency), formatMoney(fee.due, fee.currency)),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    if (fee.paymentPending) {
+                        Text(stringResource(R.string.payment_fee_pending), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                    }
+                    if (fee.satispayAvailable && fee.due > 0.0) {
+                        Button(onClick = onPay, enabled = !paying, modifier = Modifier.padding(top = 10.dp).fillMaxWidth()) {
+                            if (paying) {
+                                CircularProgressIndicator(modifier = Modifier.padding(end = 10.dp).size(16.dp), strokeWidth = 2.dp)
+                            }
+                            Text(stringResource(R.string.payment_pay_satispay, formatMoney(fee.due, fee.currency)))
+                        }
+                    } else if (fee.due > 0.0) {
+                        Text(stringResource(R.string.payment_fee_on_site), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatMoney(value: Double, currency: String): String {
+    val symbol = if (currency.equals("EUR", ignoreCase = true)) "€" else currency
+    return "$symbol " + String.format(Locale.ITALY, "%.2f", value)
 }
 
 @Composable

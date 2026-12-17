@@ -56,6 +56,9 @@ import org.chessora.app.data.remote.dto.TournamentPrizes
 import org.chessora.app.data.remote.dto.SubmitResultRequestDto
 import org.chessora.app.data.remote.dto.TournamentViewStateDto
 import org.chessora.app.data.remote.dto.TournamentPreRegistrationResult
+import org.chessora.app.data.remote.dto.TournamentFeeInfo
+import org.chessora.app.data.remote.dto.StartedPayment
+import org.chessora.app.data.remote.dto.OnlinePaymentStatus
 import org.chessora.app.data.remote.dto.RegisteredPlayer
 import org.chessora.app.data.remote.dto.TournamentRound
 import org.chessora.app.data.remote.dto.TournamentSummary
@@ -444,6 +447,19 @@ interface ChessoraApi {
      * dato che se ne può scegliere uno solo per volta. */
     @DELETE("api/tornei/{id}/preiscrivi")
     suspend fun cancelPreRegistration(@Path("id") id: Int): TournamentPreRegistrationResult
+
+    /** Quota del torneo per l'utente autenticato (calcolata dal server dalle fasce) e se il
+     * circolo accetta Satispay - vedi PaymentDtos.kt. */
+    @GET("api/pagamenti/torneo/{id}")
+    suspend fun getTournamentFee(@Path("id") id: Int): TournamentFeeInfo
+
+    /** Crea un pagamento Satispay per la quota ancora dovuta; l'importo lo decide il server. */
+    @POST("api/pagamenti/torneo/{id}/satispay")
+    suspend fun startTournamentSatispay(@Path("id") id: Int, @Body body: EmptyRequestBody = EmptyRequestBody()): StartedPayment
+
+    /** Stato di un pagamento online dell'utente (il server lo rilegge da Satispay). */
+    @GET("api/pagamenti/{id}")
+    suspend fun getOnlinePayment(@Path("id") id: Int): OnlinePaymentStatus
 
     /** Elenco pubblico dei preiscritti a un torneo (nessuna autenticazione richiesta) -
      * stesso endpoint usato dalla lista iscritti su tourn.chessora.org. */

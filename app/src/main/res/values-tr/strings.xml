@@ -487,4 +487,13 @@
     <string name="chat_pdf_title">Partiler (PDF)</string>
     <string name="chat_pdf_open">Açmak için dokunun</string>
     <string name="chat_pdf_open_failed">PDF açılamadı.</string>
+    <string name="payment_fee_amount">Katılım ücreti: %1$s</string>
+    <string name="payment_fee_paid">Ücret ödendi</string>
+    <string name="payment_fee_partial">Ödenen %1$s, kalan %2$s</string>
+    <string name="payment_fee_pending">Ödeme doğrulanıyor…</string>
+    <string name="payment_fee_exempt">Ücret yok (organizatör tarafından belirtildi)</string>
+    <string name="payment_fee_on_site">Kalan tutar yerinde ödenir</string>
+    <string name="payment_pay_satispay">Satispay ile öde %1$s</string>
+    <string name="payment_satispay_success">Ödeme alındı, teşekkürler!</string>
+    <string name="payment_satispay_canceled">Ödeme tamamlanmadı</string>
 </resources>

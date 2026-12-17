@@ -488,4 +488,13 @@
     <string name="chat_pdf_title">Parties (PDF)</string>
     <string name="chat_pdf_open">Touchez pour ouvrir</string>
     <string name="chat_pdf_open_failed">Impossible d\'ouvrir le PDF.</string>
+    <string name="payment_fee_amount">Frais d\'inscription : %1$s</string>
+    <string name="payment_fee_paid">Frais payés</string>
+    <string name="payment_fee_partial">Déjà payé %1$s, reste %2$s</string>
+    <string name="payment_fee_pending">Paiement en cours de vérification…</string>
+    <string name="payment_fee_exempt">Aucun frais dû (indiqué par l\'organisateur)</string>
+    <string name="payment_fee_on_site">Le solde se paie sur place</string>
+    <string name="payment_pay_satispay">Payer avec Satispay %1$s</string>
+    <string name="payment_satispay_success">Paiement reçu, merci !</string>
+    <string name="payment_satispay_canceled">Paiement non effectué</string>
 </resources>

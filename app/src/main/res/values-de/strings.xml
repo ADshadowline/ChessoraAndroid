@@ -487,4 +487,13 @@
     <string name="chat_pdf_title">Partien (PDF)</string>
     <string name="chat_pdf_open">Zum Öffnen tippen</string>
     <string name="chat_pdf_open_failed">PDF konnte nicht geöffnet werden.</string>
+    <string name="payment_fee_amount">Startgeld: %1$s</string>
+    <string name="payment_fee_paid">Startgeld bezahlt</string>
+    <string name="payment_fee_partial">Bereits bezahlt %1$s, offen %2$s</string>
+    <string name="payment_fee_pending">Zahlung wird geprüft…</string>
+    <string name="payment_fee_exempt">Kein Startgeld fällig (vom Veranstalter festgelegt)</string>
+    <string name="payment_fee_on_site">Der Rest wird vor Ort bezahlt</string>
+    <string name="payment_pay_satispay">Mit Satispay zahlen %1$s</string>
+    <string name="payment_satispay_success">Zahlung erhalten, danke!</string>
+    <string name="payment_satispay_canceled">Zahlung nicht abgeschlossen</string>
 </resources>

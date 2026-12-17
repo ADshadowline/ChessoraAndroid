@@ -493,4 +493,13 @@
     <string name="chat_pdf_title">Партии (PDF)</string>
     <string name="chat_pdf_open">Нажмите, чтобы открыть</string>
     <string name="chat_pdf_open_failed">Не удалось открыть PDF.</string>
+    <string name="payment_fee_amount">Взнос: %1$s</string>
+    <string name="payment_fee_paid">Взнос оплачен</string>
+    <string name="payment_fee_partial">Уже оплачено %1$s, осталось %2$s</string>
+    <string name="payment_fee_pending">Платёж проверяется…</string>
+    <string name="payment_fee_exempt">Взнос не требуется (указано организатором)</string>
+    <string name="payment_fee_on_site">Остаток оплачивается на месте</string>
+    <string name="payment_pay_satispay">Оплатить через Satispay %1$s</string>
+    <string name="payment_satispay_success">Платёж получен, спасибо!</string>
+    <string name="payment_satispay_canceled">Платёж не завершён</string>
 </resources>

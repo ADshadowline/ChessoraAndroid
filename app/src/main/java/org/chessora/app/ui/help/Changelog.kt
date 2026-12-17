@@ -13,6 +13,9 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.67.0", "dicembre 2026", listOf(
+        "Quota del torneo con Satispay: dopo la preiscrizione, nella scheda del torneo vedi la quota da pagare e, se il circolo ha attivato Satispay, puoi pagarla con un tocco. Al rientro nell'app l'esito viene verificato in automatico.",
+    )),
     AppRelease("1.66.2", "novembre 2026", listOf(
         "Compatibilità con i telefoni Android più recenti (memoria a pagine da 16 KB), richiesta da Google Play.",
     )),

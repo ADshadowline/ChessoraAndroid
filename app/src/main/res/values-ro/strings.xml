@@ -490,4 +490,13 @@
     <string name="chat_pdf_title">Partide (PDF)</string>
     <string name="chat_pdf_open">Atinge pentru a deschide</string>
     <string name="chat_pdf_open_failed">PDF-ul nu a putut fi deschis.</string>
+    <string name="payment_fee_amount">Taxă de înscriere: %1$s</string>
+    <string name="payment_fee_paid">Taxă plătită</string>
+    <string name="payment_fee_partial">Plătit deja %1$s, rămân %2$s</string>
+    <string name="payment_fee_pending">Plată în verificare…</string>
+    <string name="payment_fee_exempt">Nicio taxă datorată (stabilit de organizator)</string>
+    <string name="payment_fee_on_site">Restul se plătește la fața locului</string>
+    <string name="payment_pay_satispay">Plătește cu Satispay %1$s</string>
+    <string name="payment_satispay_success">Plată primită, mulțumim!</string>
+    <string name="payment_satispay_canceled">Plata nu a fost finalizată</string>
 </resources>

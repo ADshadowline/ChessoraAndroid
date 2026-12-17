@@ -2,6 +2,7 @@ package org.chessora.app.ui.tournaments
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,6 +11,7 @@ import kotlinx.coroutines.launch
 import org.chessora.app.data.local.ClubPreferences
 import org.chessora.app.data.remote.apiErrorMessage
 import org.chessora.app.data.remote.dto.RegisteredPlayer
+import org.chessora.app.data.remote.dto.TournamentFeeInfo
 import org.chessora.app.data.remote.dto.TournamentSummary
 import org.chessora.app.data.repository.ChessoraRepository
 import org.chessora.app.ui.common.UiState
@@ -98,6 +100,7 @@ class TournamentDetailViewModel(
                     .map { TournamentEventOption(it, it.id in myTorneiIds) }
                 TournamentDetailData(tournament, tournament.eventoNome, eventoOptions, isLoggedIn)
             }.toUiState()
+            (_state.value as? UiState.Success)?.let { loadFees(it.data) }
         }
     }
 
@@ -119,7 +122,9 @@ class TournamentDetailViewModel(
             _registering.value = true
             repository.preRegisterForTournament(idTournament)
                 .onSuccess { result ->
-                    _state.value = UiState.Success(withUpdatedOption(current.data, idTournament, isRegistered = true, result.nPreRegisteredPlayers, result.limiteIscrizioni))
+                    val updated = withUpdatedOption(current.data, idTournament, isRegistered = true, result.nPreRegisteredPlayers, result.limiteIscrizioni)
+                    _state.value = UiState.Success(updated)
+                    loadFees(updated)
                 }
                 .onFailure { onError(it.apiErrorMessage() ?: "Impossibile completare la preiscrizione. Riprova.") }
             _registering.value = false
@@ -137,9 +142,74 @@ class TournamentDetailViewModel(
             repository.cancelPreRegistration(idTournament)
                 .onSuccess { result ->
                     _state.value = UiState.Success(withUpdatedOption(current.data, idTournament, isRegistered = false, result.nPreRegisteredPlayers, result.limiteIscrizioni))
+                    _fees.value = _fees.value - idTournament
                 }
                 .onFailure { onError(it.apiErrorMessage() ?: "Impossibile ritirare la preiscrizione. Riprova.") }
             _registering.value = false
+        }
+    }
+
+    /** Quota per torneo (chiave = TournamentSummary.id) dei soli tornei a cui l'utente è
+     * preiscritto - calcolata dal server dalle fasce, vedi OnlinePaymentService lato Api. */
+    private val _fees = MutableStateFlow<Map<Int, TournamentFeeInfo>>(emptyMap())
+    val fees: StateFlow<Map<Int, TournamentFeeInfo>> = _fees.asStateFlow()
+
+    private val _paying = MutableStateFlow(false)
+    val paying: StateFlow<Boolean> = _paying.asStateFlow()
+
+    /** Pagamento Satispay avviato e non ancora verificato: al rientro nell'app (ON_RESUME,
+     * anche via chessora://pagamento) se ne rilegge lo stato. */
+    private var pendingPayment: Pair<Int, Int>? = null // (idPayment, idTournament)
+
+    private fun loadFees(data: TournamentDetailData) {
+        if (!data.isLoggedIn) return
+        data.options.filter { it.isRegistered }.forEach { option ->
+            viewModelScope.launch {
+                repository.getTournamentFee(option.tournament.id).onSuccess { fee ->
+                    _fees.value = _fees.value + (option.tournament.id to fee)
+                }
+            }
+        }
+    }
+
+    /** Crea il pagamento sul server e passa la pagina Satispay a [openUrl] (browser/app
+     * Satispay, mai una WebView). L'importo lo decide il server. */
+    fun payWithSatispay(idTournament: Int, openUrl: (String) -> Unit, onError: (String) -> Unit) {
+        if (_paying.value) return
+        viewModelScope.launch {
+            _paying.value = true
+            repository.startTournamentSatispay(idTournament)
+                .onSuccess { started ->
+                    pendingPayment = started.id to idTournament
+                    openUrl(started.paymentUrl)
+                }
+                .onFailure { onError(it.apiErrorMessage() ?: "Impossibile avviare il pagamento. Riprova.") }
+            _paying.value = false
+        }
+    }
+
+    /** Chiamato a ogni ON_RESUME: se c'è un pagamento in sospeso ne controlla l'esito
+     * (qualche tentativo: la conferma di Satispay può arrivare con qualche secondo di
+     * ritardo) e aggiorna la quota. [onResult] true = pagato, false = annullato. */
+    fun checkPendingPayment(onResult: (Boolean) -> Unit) {
+        val (idPayment, idTournament) = pendingPayment ?: return
+        viewModelScope.launch {
+            _paying.value = true
+            var outcome: Boolean? = null
+            for (attempt in 0 until 6) {
+                val status = repository.getOnlinePayment(idPayment).getOrNull()
+                if (status?.isAccepted == true) { outcome = true; break }
+                if (status?.isCanceled == true) { outcome = false; break }
+                delay(2_000)
+            }
+            _paying.value = false
+            if (outcome != null) {
+                pendingPayment = null
+                onResult(outcome)
+            }
+            repository.getTournamentFee(idTournament).onSuccess { fee ->
+                _fees.value = _fees.value + (idTournament to fee)
+            }
         }
     }
 

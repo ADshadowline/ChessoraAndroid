@@ -59,6 +59,9 @@ import org.chessora.app.data.remote.dto.SubmitResultRequestDto
 import org.chessora.app.data.remote.dto.TournamentViewMode
 import org.chessora.app.data.remote.dto.TournamentViewStateDto
 import org.chessora.app.data.remote.dto.TournamentPreRegistrationResult
+import org.chessora.app.data.remote.dto.TournamentFeeInfo
+import org.chessora.app.data.remote.dto.StartedPayment
+import org.chessora.app.data.remote.dto.OnlinePaymentStatus
 import org.chessora.app.data.remote.dto.TournamentRound
 import org.chessora.app.data.remote.dto.TournamentSummary
 import org.chessora.app.data.remote.dto.LichessSettings
@@ -201,6 +204,15 @@ class ChessoraRepository(private val api: ChessoraApi) {
 
     suspend fun cancelPreRegistration(id: Int): Result<TournamentPreRegistrationResult> =
         safeCall { api.cancelPreRegistration(id) }
+
+    suspend fun getTournamentFee(id: Int): Result<TournamentFeeInfo> =
+        safeCall { api.getTournamentFee(id) }
+
+    suspend fun startTournamentSatispay(id: Int): Result<StartedPayment> =
+        safeCall { api.startTournamentSatispay(id) }
+
+    suspend fun getOnlinePayment(id: Int): Result<OnlinePaymentStatus> =
+        safeCall { api.getOnlinePayment(id) }
 
     suspend fun getRegisteredPlayers(id: Int): Result<List<RegisteredPlayer>> =
         safeCall { api.getRegisteredPlayers(id) }

@@ -487,4 +487,13 @@
     <string name="chat_pdf_title">Games (PDF)</string>
     <string name="chat_pdf_open">Tap to open</string>
     <string name="chat_pdf_open_failed">Could not open the PDF.</string>
+    <string name="payment_fee_amount">Entry fee: %1$s</string>
+    <string name="payment_fee_paid">Fee paid</string>
+    <string name="payment_fee_partial">Already paid %1$s, %2$s left</string>
+    <string name="payment_fee_pending">Payment being verified…</string>
+    <string name="payment_fee_exempt">No fee due (set by the organizer)</string>
+    <string name="payment_fee_on_site">The balance is paid on site</string>
+    <string name="payment_pay_satispay">Pay with Satispay %1$s</string>
+    <string name="payment_satispay_success">Payment received, thank you!</string>
+    <string name="payment_satispay_canceled">Payment not completed</string>
 </resources>
