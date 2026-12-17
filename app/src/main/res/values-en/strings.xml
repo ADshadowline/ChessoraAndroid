@@ -457,6 +457,9 @@
     <string name="chess_clock_pause">Pause</string>
     <string name="chess_clock_resume">Resume</string>
     <string name="chess_clock_reset">Restart</string>
+    <string name="chess_clock_reset_confirm_title">Restart the game?</string>
+    <string name="chess_clock_reset_confirm_text">Both players\' times and the move count go back to the start.</string>
+    <string name="chess_clock_reset_confirm_cancel">Cancel</string>
     <string name="chess_clock_settings">Change time control</string>
     <string name="settings_use_graphic_icons">Use graphics</string>
     <string name="settings_use_graphic_icons_hint">Colourful illustrated icons on the icon Home instead of the plain ones.</string>

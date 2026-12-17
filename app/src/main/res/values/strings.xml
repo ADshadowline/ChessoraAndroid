@@ -478,6 +478,9 @@
     <string name="chess_clock_pause">Pausa</string>
     <string name="chess_clock_resume">Riprendi</string>
     <string name="chess_clock_reset">Ricomincia</string>
+    <string name="chess_clock_reset_confirm_title">Ricominciare la partita?</string>
+    <string name="chess_clock_reset_confirm_text">I tempi di entrambi i giocatori e il conteggio delle mosse tornano all\'inizio.</string>
+    <string name="chess_clock_reset_confirm_cancel">Annulla</string>
     <string name="chess_clock_settings">Cambia cadenza</string>
     <string name="settings_use_graphic_icons">Usa grafica</string>
     <string name="settings_use_graphic_icons_hint">Icone illustrate a colori nella Home a icone al posto di quelle semplici.</string>
