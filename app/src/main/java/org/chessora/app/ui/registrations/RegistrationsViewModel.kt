@@ -23,6 +23,8 @@ data class TournamentRegistrationEntry(
     val title: String,
     val dateLabel: String,
     val isInProgress: Boolean,
+    /** Concluso dall'organizzatore (LifecycleStatus 2) o già finito per data: bandiera a scacchi. */
+    val isConcluded: Boolean = false,
 )
 
 /** Schermata "Iscrizioni" (sostituisce il Calendario in bottom bar, spostato dentro
@@ -69,11 +71,15 @@ class RegistrationsViewModel(
                         title = t.eventoNome,
                         dateLabel = formatDateLabel(t.inizio, t.fine),
                         isInProgress = t.lifecycleStatus == 1,
+                        isConcluded = t.lifecycleStatus == 2 || (t.lifecycleStatus == 0 && isPast(t.fine)),
                     )
                 }
             }
             .toUiState()
     }
+
+    private fun isPast(iso: String?): Boolean =
+        iso?.let { runCatching { java.time.LocalDateTime.parse(it) }.getOrNull() }?.isBefore(java.time.LocalDateTime.now()) == true
 
     private fun formatDateLabel(inizioIso: String, fineIso: String): String {
         val inizio = runCatching { java.time.LocalDateTime.parse(inizioIso) }.getOrNull() ?: return inizioIso

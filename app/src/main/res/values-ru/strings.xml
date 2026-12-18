@@ -36,6 +36,7 @@
 
     <!-- Tournament registrations -->
     <string name="registrations_empty">Вы не зарегистрированы ни на один турнир.</string>
+    <string name="registrations_concluded">Завершён</string>
     <string name="registrations_not_identified">Войдите, чтобы увидеть турниры, на которые вы зарегистрированы.</string>
 
     <!-- Messaging (ui/messaging/) -->

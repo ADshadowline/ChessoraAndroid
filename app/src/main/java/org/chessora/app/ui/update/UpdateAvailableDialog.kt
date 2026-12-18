@@ -2,6 +2,14 @@ package org.chessora.app.ui.update
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
+import com.google.android.play.core.ktx.requestAppUpdateInfo
+import org.chessora.app.BuildConfig
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,8 +39,29 @@ fun UpdateAvailableDialog() {
     var dismissed by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
+    // Flavor "play": niente version.json (le norme del Play vietano aggiornamenti da altre
+    // fonti) ma l'API ufficiale In-App Updates, che mostra la schermata di aggiornamento
+    // dello store se su Google Play c'è un versionCode più alto di quello installato.
+    val playUpdateLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { }
+
     LaunchedEffect(Unit) {
-        updateInfo = AppUpdateChecker.checkForUpdate()
+        if (BuildConfig.SELF_UPDATE) {
+            updateInfo = AppUpdateChecker.checkForUpdate()
+        } else {
+            runCatching {
+                val manager = AppUpdateManagerFactory.create(context)
+                val info = manager.requestAppUpdateInfo()
+                val available = info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE ||
+                    info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
+                if (available && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) {
+                    manager.startUpdateFlowForResult(
+                        info,
+                        playUpdateLauncher,
+                        AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build(),
+                    )
+                }
+            }
+        }
     }
 
     val info = updateInfo

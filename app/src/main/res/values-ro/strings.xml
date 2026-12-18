@@ -36,6 +36,7 @@
 
     <!-- Tournament registrations -->
     <string name="registrations_empty">Nu ești înscris la niciun turneu.</string>
+    <string name="registrations_concluded">Încheiat</string>
     <string name="registrations_not_identified">Conectează-te pentru a vedea turneele la care ești înscris.</string>
 
     <!-- Messaging (ui/messaging/) -->

@@ -36,6 +36,7 @@
 
     <!-- Tournament registrations -->
     <string name="registrations_empty">You aren\'t registered for any tournament.</string>
+    <string name="registrations_concluded">Finished</string>
     <string name="registrations_not_identified">Sign in to see the tournaments you\'re registered for.</string>
 
     <!-- Messaging (ui/messaging/) -->

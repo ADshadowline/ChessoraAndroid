@@ -43,6 +43,7 @@
 
     <!-- Iscrizioni ai tornei -->
     <string name="registrations_empty">Non sei iscritto a nessun torneo.</string>
+    <string name="registrations_concluded">Concluso</string>
     <string name="registrations_not_identified">Accedi per vedere i tornei a cui sei iscritto.</string>
 
     <!-- Messaggi (ui/messaging/) -->

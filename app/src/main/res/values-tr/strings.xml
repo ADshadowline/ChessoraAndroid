@@ -36,6 +36,7 @@
 
     <!-- Tournament registrations -->
     <string name="registrations_empty">Herhangi bir turnuvaya kayıtlı değilsiniz.</string>
+    <string name="registrations_concluded">Bitti</string>
     <string name="registrations_not_identified">Kayıtlı olduğunuz turnuvaları görmek için giriş yapın.</string>
 
     <!-- Messaging (ui/messaging/) -->

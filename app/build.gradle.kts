@@ -34,8 +34,8 @@ android {
         // valerne la pena su un'app di sola consultazione.
         minSdk = 26
         targetSdk = 36
-        versionCode = 139
-        versionName = "1.67.4"
+        versionCode = 140
+        versionName = "1.67.5"
 
         // URL base dell'Api Chessora in produzione: iniettato come BuildConfig
         // string invece che hard-codato nel client Retrofit, cosi' un domani un
@@ -158,6 +158,11 @@ dependencies {
     // Estensione .await() su com.google.android.gms.tasks.Task, usata in
     // push/DeviceRegistration.kt per FirebaseMessaging.getInstance().token.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
+
+    // --- In-app updates di Google Play: nel flavor "play" (SELF_UPDATE=false) l'app chiede
+    // allo store se c'è una versione più recente e avvia l'aggiornamento (vedi
+    // ui/update/UpdateAvailableDialog.kt). Funziona solo se l'app è stata installata dal Play. ---
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
 
     // --- Persistenza leggera locale: idClub scelto, preferenza notifiche ---
     implementation("androidx.datastore:datastore-preferences:1.1.1")

@@ -283,6 +283,8 @@ private fun TournamentOptionCard(
                         when {
                             started && tournament.lifecycleStatus == 2 -> stringResource(R.string.tournament_registration_concluded)
                             started -> stringResource(R.string.tournament_registration_started)
+                            option.isRegistered && registrationWindow == RegistrationWindow.CLOSED ->
+                                stringResource(R.string.tournament_already_registered) + " · " + stringResource(R.string.tournament_registration_closed)
                             option.isRegistered -> stringResource(R.string.tournament_already_registered)
                             disabledByOther -> stringResource(R.string.tournament_registered_other_option)
                             registrationWindow == RegistrationWindow.NOT_YET_OPEN -> stringResource(R.string.tournament_registration_not_open_yet)
@@ -305,8 +307,11 @@ private fun TournamentOptionCard(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(end = 8.dp),
                         )
-                        OutlinedButton(onClick = onCancel, enabled = !registering) {
-                            Text(stringResource(R.string.tournament_cancel_registration))
+                        // Iscrizioni scadute: non ci si può più ritirare (il server lo rifiuterebbe).
+                        if (registrationWindow == RegistrationWindow.OPEN) {
+                            OutlinedButton(onClick = onCancel, enabled = !registering) {
+                                Text(stringResource(R.string.tournament_cancel_registration))
+                            }
                         }
                     }
                     else -> Button(
