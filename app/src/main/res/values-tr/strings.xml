@@ -258,6 +258,7 @@
     <string name="tournament_message_player">Mesaj gönder</string>
     <string name="tournament_source_app">Uygulamadan ön kayıt</string>
     <string name="tournament_source_tourn">tourn.chessora.org üzerinden ön kayıt</string>
+    <string name="tournament_source_organizer">Organizatör tarafından kaydedildi</string>
     <string name="club_satispay_enabled">Kulüp Satispay ile ödeme kabul ediyor</string>
 
     <!-- Generic errors -->

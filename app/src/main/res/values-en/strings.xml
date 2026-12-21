@@ -258,6 +258,7 @@
     <string name="tournament_message_player">Send a message</string>
     <string name="tournament_source_app">Pre-registered from the app</string>
     <string name="tournament_source_tourn">Pre-registered on tourn.chessora.org</string>
+    <string name="tournament_source_organizer">Registered by the organizer</string>
     <string name="club_satispay_enabled">The club accepts Satispay payments</string>
 
     <!-- Generic errors -->

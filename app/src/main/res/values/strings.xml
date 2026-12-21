@@ -266,6 +266,7 @@
     <string name="tournament_message_player">Scrivi un messaggio</string>
     <string name="tournament_source_app">Preiscritto dall\'app</string>
     <string name="tournament_source_tourn">Preiscritto da tourn.chessora.org</string>
+    <string name="tournament_source_organizer">Iscritto dall\'organizzatore</string>
     <string name="club_satispay_enabled">Il circolo accetta pagamenti con Satispay</string>
 
     <!-- Errori generici -->

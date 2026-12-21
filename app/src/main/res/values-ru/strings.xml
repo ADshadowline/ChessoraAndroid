@@ -264,6 +264,7 @@
     <string name="tournament_message_player">Написать сообщение</string>
     <string name="tournament_source_app">Предрегистрация из приложения</string>
     <string name="tournament_source_tourn">Предрегистрация на tourn.chessora.org</string>
+    <string name="tournament_source_organizer">Зарегистрирован организатором</string>
     <string name="club_satispay_enabled">Клуб принимает оплату через Satispay</string>
 
     <!-- Generic errors -->

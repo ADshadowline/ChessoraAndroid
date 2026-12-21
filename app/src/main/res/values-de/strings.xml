@@ -258,6 +258,7 @@
     <string name="tournament_message_player">Nachricht senden</string>
     <string name="tournament_source_app">Über die App vorangemeldet</string>
     <string name="tournament_source_tourn">Über tourn.chessora.org vorangemeldet</string>
+    <string name="tournament_source_organizer">Vom Veranstalter angemeldet</string>
     <string name="club_satispay_enabled">Der Verein akzeptiert Zahlungen mit Satispay</string>
 
     <!-- Generic errors -->

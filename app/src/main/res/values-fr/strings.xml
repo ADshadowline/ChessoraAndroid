@@ -259,6 +259,7 @@
     <string name="tournament_message_player">Envoyer un message</string>
     <string name="tournament_source_app">Préinscrit depuis l\'app</string>
     <string name="tournament_source_tourn">Préinscrit sur tourn.chessora.org</string>
+    <string name="tournament_source_organizer">Inscrit par l\'organisateur</string>
     <string name="club_satispay_enabled">Le club accepte les paiements Satispay</string>
 
     <!-- Generic errors -->

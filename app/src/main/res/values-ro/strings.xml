@@ -261,6 +261,7 @@
     <string name="tournament_message_player">Trimite un mesaj</string>
     <string name="tournament_source_app">Preînscris din aplicație</string>
     <string name="tournament_source_tourn">Preînscris pe tourn.chessora.org</string>
+    <string name="tournament_source_organizer">Înscris de organizator</string>
     <string name="club_satispay_enabled">Clubul acceptă plăți cu Satispay</string>
 
     <!-- Generic errors -->

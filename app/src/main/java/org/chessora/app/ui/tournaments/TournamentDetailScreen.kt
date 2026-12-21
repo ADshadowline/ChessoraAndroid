@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.foundation.shape.CircleShape
@@ -479,6 +480,7 @@ private fun RegistrationSourceIcon(source: String?) {
     when (source) {
         "app" -> Icon(Icons.Filled.PhoneAndroid, contentDescription = stringResource(R.string.tournament_source_app), tint = tint, modifier = modifier)
         "tourn" -> Icon(Icons.Filled.Language, contentDescription = stringResource(R.string.tournament_source_tourn), tint = tint, modifier = modifier)
+        "organizer" -> Icon(Icons.Filled.HowToReg, contentDescription = stringResource(R.string.tournament_source_organizer), tint = tint, modifier = modifier)
         "vesus" -> Box(
             modifier = modifier.border(1.dp, tint, CircleShape),
             contentAlignment = Alignment.Center,
