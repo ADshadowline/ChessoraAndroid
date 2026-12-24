@@ -538,4 +538,8 @@
     <string name="satispay_info_title">Pagamenti con Satispay</string>
     <string name="satispay_info_text">Questa applicazione supporta il pagamento con Satispay: il circolo ha attivato Satispay e puoi pagare la quota dei tornei a cui sei preiscritto direttamente dalla scheda del torneo, con il pulsante \"Paga con Satispay\".</string>
     <string name="satispay_info_ok">Ho capito</string>
+    <string name="my_game_menu_training">Allenamento</string>
+    <string name="my_game_menu_training_hint">Esercizi dai tuoi errori e puzzle Lichess</string>
+    <string name="my_game_menu_openings">Le mie aperture</string>
+    <string name="my_game_menu_engine">Motore e analisi</string>
 </resources>

@@ -517,4 +517,8 @@
     <string name="satispay_info_title">Satispay ile ödeme</string>
     <string name="satispay_info_text">Bu uygulama Satispay ile ödemeyi destekler: kulüp Satispay\'i etkinleştirdi, ön kaydını yaptığın turnuvaların ücretini doğrudan turnuva sayfasından ödeyebilirsin.</string>
     <string name="satispay_info_ok">Anladım</string>
+    <string name="my_game_menu_training">Antrenman</string>
+    <string name="my_game_menu_training_hint">Hatalarından alıştırmalar ve Lichess bulmacaları</string>
+    <string name="my_game_menu_openings">Açılışlarım</string>
+    <string name="my_game_menu_engine">Motor ve analiz</string>
 </resources>

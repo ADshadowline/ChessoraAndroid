@@ -47,10 +47,16 @@ class MainActivity : AppCompatActivity() {
             ?.takeIf { it >= 0 }
         val pendingTournamentId = intent?.getIntExtra(ChessoraFirebaseMessagingService.EXTRA_ID_TOURNAMENT, -1)
             ?.takeIf { it >= 0 }
+        // Notifica "analisi completata" dell'allenamento (training/AnalysisWorker).
+        val openTraining = intent?.getBooleanExtra(org.chessora.app.training.AnalysisWorker.EXTRA_OPEN_TRAINING, false) == true
 
         setContent {
             ChessoraTheme {
-                ChessoraNavHost(pendingConversationId = pendingConversationId, pendingTournamentId = pendingTournamentId)
+                ChessoraNavHost(
+                    pendingConversationId = pendingConversationId,
+                    pendingTournamentId = pendingTournamentId,
+                    pendingOpenTraining = openTraining,
+                )
                 UpdateAvailableDialog()
             }
         }

@@ -197,6 +197,17 @@ object NetworkModule {
         }
     }
 
+    /** Puzzle di Lichess (API pubblica, nessun account): [path] = "daily" (puzzle del giorno)
+     * oppure "next?angle=fork&difficulty=normal" (puzzle casuale per tema) - vedi
+     * training/LichessPuzzles.kt. */
+    suspend fun fetchLichessPuzzleJson(path: String): String = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url("https://lichess.org/api/puzzle/$path").header("Accept", "application/json").build()
+        lichessHttpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
+            response.body?.string() ?: ""
+        }
+    }
+
     /** Client HTTP separato per Chess.com, stesso motivo del [lichessHttpClient] sopra (mai
      * il Bearer Chessora verso un host terzo). A differenza di Lichess, Chess.com non blocca
      * lo User-Agent di default - i loro stessi documenti chiedono solo uno User-Agent

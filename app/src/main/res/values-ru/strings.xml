@@ -523,4 +523,8 @@
     <string name="satispay_info_title">Оплата через Satispay</string>
     <string name="satispay_info_text">Это приложение поддерживает оплату через Satispay: клуб подключил Satispay, и взнос за турниры, на которые вы записаны, можно оплатить прямо на странице турнира.</string>
     <string name="satispay_info_ok">Понятно</string>
+    <string name="my_game_menu_training">Тренировка</string>
+    <string name="my_game_menu_training_hint">Упражнения на основе ваших ошибок и задачи Lichess</string>
+    <string name="my_game_menu_openings">Мои дебюты</string>
+    <string name="my_game_menu_engine">Движок и анализ</string>
 </resources>

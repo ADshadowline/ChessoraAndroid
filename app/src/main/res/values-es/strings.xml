@@ -518,4 +518,8 @@
     <string name="satispay_info_title">Pagos con Satispay</string>
     <string name="satispay_info_text">Esta aplicación admite el pago con Satispay: el club ha activado Satispay y puedes pagar la cuota de los torneos en los que estás preinscrito directamente desde la ficha del torneo.</string>
     <string name="satispay_info_ok">Entendido</string>
+    <string name="my_game_menu_training">Entrenamiento</string>
+    <string name="my_game_menu_training_hint">Ejercicios de tus errores y problemas de Lichess</string>
+    <string name="my_game_menu_openings">Mis aperturas</string>
+    <string name="my_game_menu_engine">Motor y análisis</string>
 </resources>

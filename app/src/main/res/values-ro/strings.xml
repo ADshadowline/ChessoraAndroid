@@ -520,4 +520,8 @@
     <string name="satispay_info_title">Plăți cu Satispay</string>
     <string name="satispay_info_text">Această aplicație acceptă plata cu Satispay: clubul a activat Satispay și poți plăti taxa turneelor la care ești preînscris direct din pagina turneului.</string>
     <string name="satispay_info_ok">Am înțeles</string>
+    <string name="my_game_menu_training">Antrenament</string>
+    <string name="my_game_menu_training_hint">Exerciții din greșelile tale și puzzle-uri Lichess</string>
+    <string name="my_game_menu_openings">Deschiderile mele</string>
+    <string name="my_game_menu_engine">Motor și analiză</string>
 </resources>

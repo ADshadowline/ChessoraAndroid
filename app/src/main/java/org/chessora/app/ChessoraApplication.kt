@@ -44,6 +44,9 @@ class ChessoraApplication : Application() {
         AuthSession.accessToken = runBlocking { authPreferences.accessToken.first() }
         createNotificationChannel()
         AppForegroundTracker.register()
+        // Analisi automatica delle partite (training/): riallinea la pianificazione alle
+        // impostazioni salvate (nessun effetto se è spenta).
+        runCatching { org.chessora.app.training.TrainingScheduler.apply(this) }
     }
 
     /**

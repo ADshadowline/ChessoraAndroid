@@ -517,4 +517,8 @@
     <string name="satispay_info_title">Payments with Satispay</string>
     <string name="satispay_info_text">This app supports payment with Satispay: the club has enabled Satispay, so you can pay the fee of the tournaments you are registered for directly from the tournament page, with the \"Pay with Satispay\" button.</string>
     <string name="satispay_info_ok">Got it</string>
+    <string name="my_game_menu_training">Training</string>
+    <string name="my_game_menu_training_hint">Exercises from your mistakes and Lichess puzzles</string>
+    <string name="my_game_menu_openings">My openings</string>
+    <string name="my_game_menu_engine">Engine and analysis</string>
 </resources>

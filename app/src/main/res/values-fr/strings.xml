@@ -518,4 +518,8 @@
     <string name="satispay_info_title">Paiements avec Satispay</string>
     <string name="satispay_info_text">Cette application prend en charge le paiement avec Satispay : le club a activé Satispay et tu peux payer les frais des tournois auxquels tu es préinscrit directement depuis la fiche du tournoi.</string>
     <string name="satispay_info_ok">J\'ai compris</string>
+    <string name="my_game_menu_training">Entraînement</string>
+    <string name="my_game_menu_training_hint">Exercices tirés de vos erreurs et puzzles Lichess</string>
+    <string name="my_game_menu_openings">Mes ouvertures</string>
+    <string name="my_game_menu_engine">Moteur et analyse</string>
 </resources>

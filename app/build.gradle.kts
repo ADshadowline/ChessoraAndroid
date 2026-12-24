@@ -34,8 +34,8 @@ android {
         // valerne la pena su un'app di sola consultazione.
         minSdk = 26
         targetSdk = 36
-        versionCode = 144
-        versionName = "1.67.9"
+        versionCode = 145
+        versionName = "1.68.0"
 
         // URL base dell'Api Chessora in produzione: iniettato come BuildConfig
         // string invece che hard-codato nel client Retrofit, cosi' un domani un
@@ -166,6 +166,10 @@ dependencies {
 
     // --- Persistenza leggera locale: idClub scelto, preferenza notifiche ---
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // --- Lavori in background pianificati (training/): analisi automatica delle partite
+    // con Stockfish nelle fasce orarie scelte, rispettando batteria e risparmio energetico. ---
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 
     // --- Immagini remote (loghi, foto giocatori, locandine) ---
     implementation("io.coil-kt:coil-compose:2.7.0")

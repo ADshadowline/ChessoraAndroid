@@ -142,10 +142,11 @@ private val BOTTOM_TABS = listOf(
  * scelto nulla).
  */
 @Composable
-fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int? = null) {
+fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int? = null, pendingOpenTraining: Boolean = false) {
     val navController = rememberNavController()
     var unconsumedConversationId by remember { mutableStateOf(pendingConversationId) }
     var unconsumedTournamentId by remember { mutableStateOf(pendingTournamentId) }
+    var unconsumedOpenTraining by remember { mutableStateOf(pendingOpenTraining) }
     val sessionViewModel = chessoraViewModel { app -> SessionViewModel(app.repository, app.clubPreferences, app.authPreferences) }
     val selectedClub by sessionViewModel.selectedClub.collectAsState()
     val identityResolved by sessionViewModel.identityResolved.collectAsState()
@@ -213,6 +214,14 @@ fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int
         if (idTournament != null && currentRoute in ChessoraDestinations.BOTTOM_BAR_ROUTES) {
             unconsumedTournamentId = null
             navController.navigate(ChessoraDestinations.tournamentPairings(idTournament))
+        }
+    }
+
+    // Tocco della notifica "analisi completata" (training/AnalysisWorker): apre Allenamento.
+    LaunchedEffect(currentRoute, unconsumedOpenTraining) {
+        if (unconsumedOpenTraining && currentRoute in ChessoraDestinations.BOTTOM_BAR_ROUTES) {
+            unconsumedOpenTraining = false
+            navController.navigate(ChessoraDestinations.TRAINING)
         }
     }
 
@@ -295,6 +304,7 @@ fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int
                             }
                         }
                     },
+                    onEngineClick = { navController.navigate(ChessoraDestinations.TRAINING_ENGINE) { launchSingleTop = true } },
                 )
             }
         },
@@ -579,7 +589,34 @@ fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int
                     onOpenElo = { navController.navigate(ChessoraDestinations.performance(section = "elo")) },
                     onOpenMyGames = { navController.navigate(ChessoraDestinations.MY_GAMES) },
                     onOpenOnlineGames = { navController.navigate(ChessoraDestinations.performance(section = "online")) },
+                    onOpenTraining = { navController.navigate(ChessoraDestinations.TRAINING) },
+                    onOpenOpenings = { navController.navigate(ChessoraDestinations.TRAINING_OPENINGS) },
+                    onOpenEngine = { navController.navigate(ChessoraDestinations.TRAINING_ENGINE) },
                 )
+            }
+            composable(ChessoraDestinations.TRAINING) {
+                org.chessora.app.ui.training.TrainingHomeScreen(
+                    onOpenQuiz = { navController.navigate(ChessoraDestinations.TRAINING_QUIZ) },
+                    onOpenPuzzle = { theme -> navController.navigate(ChessoraDestinations.trainingPuzzle(theme)) },
+                    onOpenOpenings = { navController.navigate(ChessoraDestinations.TRAINING_OPENINGS) },
+                    onOpenEngine = { navController.navigate(ChessoraDestinations.TRAINING_ENGINE) },
+                    onOpenLichessGame = { gameId -> navController.navigate(ChessoraDestinations.lichessGameViewer(gameId)) },
+                )
+            }
+            composable(ChessoraDestinations.TRAINING_QUIZ) {
+                org.chessora.app.ui.training.QuizScreen(onBack = { navController.popBackStack() })
+            }
+            composable(
+                ChessoraDestinations.TRAINING_PUZZLE,
+                arguments = listOf(navArgument("theme") { type = NavType.StringType }),
+            ) { backStack ->
+                org.chessora.app.ui.training.PuzzleScreen(initialTheme = backStack.arguments?.getString("theme") ?: "daily")
+            }
+            composable(ChessoraDestinations.TRAINING_OPENINGS) {
+                org.chessora.app.ui.training.OpeningsScreen(onOpenEngine = { navController.navigate(ChessoraDestinations.TRAINING_ENGINE) })
+            }
+            composable(ChessoraDestinations.TRAINING_ENGINE) {
+                org.chessora.app.ui.training.EngineSettingsScreen()
             }
             composable(ChessoraDestinations.MY_GAMES) {
                 MyGamesListScreen(
@@ -914,9 +951,12 @@ private fun ClubBrandingTopBar(
     onManageTournamentsClick: () -> Unit = {},
     /** Icona Home a sinistra del nome del circolo: null sulla Home stessa (non serve). */
     onHomeClick: (() -> Unit)? = null,
+    /** Tocco dell'indicatore "motore in funzione" (analisi in background, vedi training/). */
+    onEngineClick: () -> Unit = {},
 ) {
     Column {
         TopAppBar(
+            actions = { org.chessora.app.ui.training.EngineRunningIndicator(onClick = onEngineClick) },
             navigationIcon = {
                 if (onHomeClick != null) {
                     // Icona Home dentro un cerchio con una leggera ombra (su richiesta esplicita).

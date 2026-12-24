@@ -13,6 +13,13 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.68.0", "dicembre 2026", listOf(
+        "Nuovo \"Allenamento\" in Il mio gioco: il motore Stockfish analizza da solo le tue partite (Lichess, Chess.com e quelle dal vivo) e prepara esercizi sui tuoi errori.",
+        "\"Trova la mossa migliore\": ti ripropone le posizioni in cui hai sbagliato; gli esercizi tornano dopo 1, 3, 7, 21 giorni finché non li hai imparati.",
+        "Puzzle di Lichess: puzzle del giorno e puzzle per tema (forchette, matti, finali…), con il tema consigliato in base a dove sbagli di più.",
+        "\"Le mie aperture\": il tuo repertorio reale con risultati e precisione, e le mosse abituali da correggere con l'allenatore.",
+        "\"Motore e analisi\": scegli se il motore lavora solo di notte, tutto il giorno o in fasce orarie, solo in carica o con Wi-Fi, e quanto in profondità.",
+    )),
     AppRelease("1.67.9", "dicembre 2026", listOf(
         "Toccando il simbolo Satispay in alto a destra si apre una spiegazione: l'app supporta il pagamento con Satispay delle quote dei tornei.",
     )),

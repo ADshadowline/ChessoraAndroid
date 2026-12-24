@@ -91,6 +91,15 @@ object ChessoraDestinations {
     /** Menu "Il mio gioco" (icona della Home): Andamento Elo, partite di persona, partite
      * online - vedi ui/performance/MyGameMenuScreen.kt. */
     const val MY_GAME_MENU = "my-game"
+    /** Allenamento (ui/training/): esercizi dai propri errori, puzzle Lichess, aperture e
+     * impostazioni del motore in background (training/AnalysisWorker). */
+    const val TRAINING = "training"
+    const val TRAINING_QUIZ = "training/quiz"
+    /** [theme] = tema Lichess ("fork", "endgame"...), "daily" = puzzle del giorno. */
+    const val TRAINING_PUZZLE = "training/puzzle/{theme}"
+    const val TRAINING_OPENINGS = "training/openings"
+    const val TRAINING_ENGINE = "training/engine"
+    fun trainingPuzzle(theme: String) = "training/puzzle/$theme"
     /** Scacchiera di una partita Lichess/Chess.com aperta dalla scheda "Scacchi Online" di
      * Le mie performance - vedi ui/performance/online/OnlineGamesScreen.kt e
      * ui/performance/lichess/LichessGameViewerScreen.kt /
