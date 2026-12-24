@@ -276,7 +276,9 @@ private fun TournamentOptionCard(
                 // questo evento" lo schiacciava in una pillola vuota).
                 Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
                     Text(
-                        if (unlimited) stringResource(R.string.tournament_registered_count, count)
+                        // Torneo avviato/concluso: il server conta i giocatori in gara.
+                        if (started) stringResource(R.string.tournament_participants_count, count)
+                        else if (unlimited) stringResource(R.string.tournament_registered_count, count)
                         else stringResource(R.string.tournament_registered_count_limit, count, tournament.limiteIscrizioni),
                         fontWeight = FontWeight.Bold,
                     )

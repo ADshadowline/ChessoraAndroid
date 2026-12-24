@@ -239,6 +239,7 @@
     <string name="tournament_registration_concluded">Turneul s-a încheiat</string>
     <string name="tournament_results_standings">Rezultate și clasament</string>
     <string name="tournament_registered_count">%1$d înscriși</string>
+    <string name="tournament_participants_count">%1$d participanți</string>
     <string name="tournament_registered_count_limit">%1$d / %2$d înscriși</string>
     <string name="tournament_other_tornei">Alte turnee ale aceluiași eveniment</string>
     <string name="tournament_not_found">Turneu negăsit.</string>
@@ -363,6 +364,8 @@
     <string name="login_fide_submit">Continuă</string>
     <string name="login_fide_dont_know">Nu îmi cunosc ID-ul FIDE</string>
     <string name="login_fide_search_label">Caută după nume și prenume</string>
+    <string name="login_fide_search_placeholder">Nume, Prenume</string>
+    <string name="login_fide_search_format">Scrie numele de familie, apoi o virgulă și un spațiu, apoi prenumele (ex. «Rossi, Mario»).</string>
     <string name="login_fide_found">Salut, %1$s</string>
     <string name="login_fide_ask_club_membership">Ești membru al unui club?</string>
     <string name="pick_club_title">Alege-ți clubul</string>

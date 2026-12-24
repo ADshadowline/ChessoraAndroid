@@ -13,6 +13,10 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.67.7", "dicembre 2026", listOf(
+        "Torneo avviato o concluso: si vedono tutti i partecipanti, non solo i preiscritti online.",
+        "Ricerca nell'elenco FIDE: sotto il campo è spiegato come scrivere il nome (\"Cognome, Nome\").",
+    )),
     AppRelease("1.67.4", "dicembre 2026", listOf(
         "Accesso con password: spunta \"Ricorda su questo telefono\" per non dover riscrivere email (o ID FIDE) e password. La password resta cifrata sul telefono.",
         "Pulsante \"Paga con Satispay\" nei colori di Satispay, con il logo.",

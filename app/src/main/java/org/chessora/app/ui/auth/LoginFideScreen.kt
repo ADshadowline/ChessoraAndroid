@@ -112,6 +112,8 @@ fun LoginFideScreen(onLoggedIn: () -> Unit, onRegistered: (email: String) -> Uni
                         value = searchQuery,
                         onValueChange = { searchQuery = it; viewModel.searchByName(it) },
                         label = { Text(stringResource(R.string.login_fide_search_label)) },
+                        placeholder = { Text(stringResource(R.string.login_fide_search_placeholder)) },
+                        supportingText = { Text(stringResource(R.string.login_fide_search_format)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     )

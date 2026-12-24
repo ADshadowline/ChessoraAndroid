@@ -242,6 +242,7 @@
     <string name="tournament_registration_concluded">Турнир завершён</string>
     <string name="tournament_results_standings">Результаты и таблица</string>
     <string name="tournament_registered_count">Зарегистрировано: %1$d</string>
+    <string name="tournament_participants_count">Участников: %1$d</string>
     <string name="tournament_registered_count_limit">%1$d / %2$d зарегистрировано</string>
     <string name="tournament_other_tornei">Другие турниры этого события</string>
     <string name="tournament_not_found">Турнир не найден.</string>
@@ -365,7 +366,9 @@
     <string name="login_fide_field_label">ID ФИДЕ</string>
     <string name="login_fide_submit">Продолжить</string>
     <string name="login_fide_dont_know">Я не знаю свой ID ФИДЕ</string>
-    <string name="login_fide_search_label">Поиск по имени и фамилии</string>
+    <string name="login_fide_search_label">Поиск по фамилии и имени</string>
+    <string name="login_fide_search_placeholder">Фамилия, Имя</string>
+    <string name="login_fide_search_format">Введите фамилию, затем запятую и пробел, затем имя (напр. «Rossi, Mario»).</string>
     <string name="login_fide_found">Привет, %1$s</string>
     <string name="login_fide_ask_club_membership">Вы состоите в клубе?</string>
     <string name="pick_club_title">Выберите свой клуб</string>

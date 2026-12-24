@@ -244,6 +244,7 @@
     <string name="tournament_registration_concluded">Il torneo è concluso</string>
     <string name="tournament_results_standings">Risultati e classifica</string>
     <string name="tournament_registered_count">%1$d preiscritti</string>
+    <string name="tournament_participants_count">%1$d partecipanti</string>
     <string name="tournament_registered_count_limit">%1$d / %2$d preiscritti</string>
     <string name="tournament_other_tornei">Altri tornei dello stesso evento</string>
     <string name="tournament_not_found">Torneo non trovato.</string>
@@ -372,7 +373,9 @@
     <string name="login_fide_field_label">ID FIDE</string>
     <string name="login_fide_submit">Continua</string>
     <string name="login_fide_dont_know">Non conosco il mio ID FIDE</string>
-    <string name="login_fide_search_label">Cerca per nome e cognome</string>
+    <string name="login_fide_search_label">Cerca per cognome e nome</string>
+    <string name="login_fide_search_placeholder">Cognome, Nome</string>
+    <string name="login_fide_search_format">Scrivi il cognome, poi una virgola e uno spazio, poi il nome (es. «Rossi, Mario»).</string>
     <string name="login_fide_found">Ciao, %1$s</string>
     <string name="login_fide_ask_club_membership">Sei socio di un circolo?</string>
     <string name="pick_club_title">Scegli il tuo circolo</string>
