@@ -516,4 +516,8 @@
     <string name="payment_pay_satispay">Оплатить через Satispay %1$s</string>
     <string name="payment_satispay_success">Платёж получен, спасибо!</string>
     <string name="payment_satispay_canceled">Платёж не завершён</string>
+    <string name="events_tab_upcoming">Предстоящие</string>
+    <string name="events_tab_past">Прошедшие</string>
+    <string name="events_no_past">Нет прошедших событий</string>
+    <string name="events_past_header">Прошедшие и завершённые события</string>
 </resources>

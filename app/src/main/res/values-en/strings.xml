@@ -510,4 +510,8 @@
     <string name="payment_pay_satispay">Pay with Satispay %1$s</string>
     <string name="payment_satispay_success">Payment received, thank you!</string>
     <string name="payment_satispay_canceled">Payment not completed</string>
+    <string name="events_tab_upcoming">Upcoming</string>
+    <string name="events_tab_past">Past</string>
+    <string name="events_no_past">No past events</string>
+    <string name="events_past_header">Past and finished events</string>
 </resources>

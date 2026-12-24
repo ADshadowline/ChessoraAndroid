@@ -13,6 +13,9 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.67.8", "dicembre 2026", listOf(
+        "Tornei ed eventi e gli eventi del circolo hanno le schede \"Da giocare\" e \"Passati\": nei passati trovi subito i tornei conclusi e vecchi.",
+    )),
     AppRelease("1.67.7", "dicembre 2026", listOf(
         "Torneo avviato o concluso: si vedono tutti i partecipanti, non solo i preiscritti online.",
         "Ricerca nell'elenco FIDE: sotto il campo è spiegato come scrivere il nome (\"Cognome, Nome\").",

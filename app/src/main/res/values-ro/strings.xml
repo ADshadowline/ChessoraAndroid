@@ -513,4 +513,8 @@
     <string name="payment_pay_satispay">Plătește cu Satispay %1$s</string>
     <string name="payment_satispay_success">Plată primită, mulțumim!</string>
     <string name="payment_satispay_canceled">Plata nu a fost finalizată</string>
+    <string name="events_tab_upcoming">De jucat</string>
+    <string name="events_tab_past">Trecute</string>
+    <string name="events_no_past">Niciun eveniment trecut</string>
+    <string name="events_past_header">Evenimente trecute și încheiate</string>
 </resources>

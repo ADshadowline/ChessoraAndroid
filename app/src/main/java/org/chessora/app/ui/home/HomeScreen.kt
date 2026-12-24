@@ -105,7 +105,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import org.chessora.app.ui.common.ClubLogoChip
+import androidx.compose.runtime.saveable.rememberSaveable
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -242,21 +244,42 @@ fun EventsListScreen(club: String?, onOpenTournament: (Int) -> Unit) {
     // prima di aver toccato "Preiscriviti"/"Ritira".
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshRegisteredIds() }
 
-    // La ricerca cerca anche nello storico (tornei conclusi compresi), caricato alla prima ricerca.
+    // Schede "Da giocare" / "Passati": i passati vengono dallo storico (tornei conclusi
+    // compresi), caricato la prima volta che si apre la scheda.
     val history by viewModel.history.collectAsState()
+    var showPast by rememberSaveable(club) { mutableStateOf(false) }
     val searching = query.isNotBlank()
-    LaunchedEffect(searching, club) { if (searching) viewModel.loadHistory(club) }
+    LaunchedEffect(showPast, club) { if (showPast) viewModel.loadHistory(club) }
 
     UiStateContent(state = state, onRetry = { viewModel.load(club) }) { data ->
-        // Senza ricerca: prossimi eventi in ordine cronologico. Con la ricerca: passati e
-        // futuri insieme, dal più recente al più vecchio.
-        val filtered = remember(data.upcoming, history, query) {
-            if (!searching) data.upcoming
-            else (history ?: data.upcoming.sortedByDescending { it.startDateTime })
-                .filter { it.title.contains(query.trim(), ignoreCase = true) }
+        // Da giocare: prossimi eventi in ordine cronologico. Passati: finiti prima di oggi,
+        // dal più recente al più vecchio. La ricerca filtra la scheda aperta.
+        val today = remember { LocalDate.now() }
+        val past = remember(history, today) {
+            history?.filter { e ->
+                val end = runCatching { LocalDateTime.parse(e.endDateTime).toLocalDate() }.getOrNull()
+                end != null && end.isBefore(today)
+            }
         }
-        val network = if (withNetwork) rememberNetworkEvents(query, listState) else null
+        val filtered = remember(data.upcoming, past, showPast, query) {
+            (if (showPast) past.orEmpty() else data.upcoming)
+                .filter { !searching || it.title.contains(query.trim(), ignoreCase = true) }
+        }
+        val loadingPast = showPast && history == null
+        val network = if (withNetwork && !showPast) rememberNetworkEvents(query, listState) else null
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+                SegmentedButton(
+                    selected = !showPast,
+                    onClick = { showPast = false },
+                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                ) { Text(stringResource(R.string.events_tab_upcoming)) }
+                SegmentedButton(
+                    selected = showPast,
+                    onClick = { showPast = true },
+                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                ) { Text(stringResource(R.string.events_tab_past)) }
+            }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -265,15 +288,25 @@ fun EventsListScreen(club: String?, onOpenTournament: (Int) -> Unit) {
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
             )
-            if (filtered.isEmpty() && network == null) {
+            if (loadingPast) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(if (query.isBlank()) stringResource(R.string.home_no_upcoming) else stringResource(R.string.home_no_results))
+                    androidx.compose.material3.CircularProgressIndicator()
+                }
+            } else if (filtered.isEmpty() && network == null) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        when {
+                            query.isNotBlank() -> stringResource(R.string.home_no_results)
+                            showPast -> stringResource(R.string.events_no_past)
+                            else -> stringResource(R.string.home_no_upcoming)
+                        }
+                    )
                 }
             } else {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                     item(key = "club-header") {
                         Text(
-                            stringResource(if (searching) R.string.home_search_results else R.string.home_upcoming_appointments),
+                            stringResource(if (showPast) R.string.events_past_header else R.string.home_upcoming_appointments),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.padding(bottom = 8.dp),
                         )
@@ -281,7 +314,11 @@ fun EventsListScreen(club: String?, onOpenTournament: (Int) -> Unit) {
                     if (filtered.isEmpty()) {
                         item(key = "club-empty") {
                             Text(
-                                if (query.isBlank()) stringResource(R.string.home_no_upcoming) else stringResource(R.string.home_no_results),
+                                when {
+                                    query.isNotBlank() -> stringResource(R.string.home_no_results)
+                                    showPast -> stringResource(R.string.events_no_past)
+                                    else -> stringResource(R.string.home_no_upcoming)
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -290,9 +327,9 @@ fun EventsListScreen(club: String?, onOpenTournament: (Int) -> Unit) {
                     itemsIndexed(filtered, key = { _, event -> event.key }) { index, event ->
                         AppointmentCard(
                             event = event,
-                            isNext = index == 0 && query.isBlank(),
-                            // Desktop (Tornei&Eventi, club == null): niente conto alla rovescia.
-                            showCountdown = !withNetwork,
+                            isNext = index == 0 && query.isBlank() && !showPast,
+                            // Desktop (Tornei&Eventi, club == null) e passati: niente conto alla rovescia.
+                            showCountdown = !withNetwork && !showPast,
                             isRegistered = event.tournamentIds.any { it in data.registeredTournamentIds },
                             onClick = {
                                 val idTournament = event.idTournament

@@ -531,4 +531,8 @@
     <string name="payment_pay_satispay">Paga con Satispay %1$s</string>
     <string name="payment_satispay_success">Pagamento ricevuto, grazie!</string>
     <string name="payment_satispay_canceled">Pagamento non completato</string>
+    <string name="events_tab_upcoming">Da giocare</string>
+    <string name="events_tab_past">Passati</string>
+    <string name="events_no_past">Nessun evento passato</string>
+    <string name="events_past_header">Eventi passati e conclusi</string>
 </resources>

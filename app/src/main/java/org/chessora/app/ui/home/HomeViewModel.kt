@@ -149,7 +149,9 @@ class HomeViewModel(
             val result = if (club != null) repository.getCalendar(club, from, to, includeConcluded = true)
             else repository.getCalendarAllClubs(from, to, includeConcluded = true)
             if (club == loadedForClub) {
-                _history.value = result.getOrNull()?.let { events -> groupByEvent(events).sortedByDescending { it.startDateTime } }
+                // Errore di rete: elenco vuoto (non null), altrimenti la scheda "Passati" resterebbe
+                // con la rotellina per sempre.
+                _history.value = result.getOrNull()?.let { events -> groupByEvent(events).sortedByDescending { it.startDateTime } } ?: emptyList()
             }
             historyLoading = false
         }

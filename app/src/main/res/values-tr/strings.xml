@@ -510,4 +510,8 @@
     <string name="payment_pay_satispay">Satispay ile öde %1$s</string>
     <string name="payment_satispay_success">Ödeme alındı, teşekkürler!</string>
     <string name="payment_satispay_canceled">Ödeme tamamlanmadı</string>
+    <string name="events_tab_upcoming">Oynanacak</string>
+    <string name="events_tab_past">Geçmiş</string>
+    <string name="events_no_past">Geçmiş etkinlik yok</string>
+    <string name="events_past_header">Geçmiş ve tamamlanan etkinlikler</string>
 </resources>
