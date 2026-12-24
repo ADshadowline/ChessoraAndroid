@@ -13,6 +13,9 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.67.9", "dicembre 2026", listOf(
+        "Toccando il simbolo Satispay in alto a destra si apre una spiegazione: l'app supporta il pagamento con Satispay delle quote dei tornei.",
+    )),
     AppRelease("1.67.8", "dicembre 2026", listOf(
         "Tornei ed eventi e gli eventi del circolo hanno le schede \"Da giocare\" e \"Passati\": nei passati trovi subito i tornei conclusi e vecchi.",
     )),

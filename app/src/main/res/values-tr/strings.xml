@@ -514,4 +514,7 @@
     <string name="events_tab_past">Geçmiş</string>
     <string name="events_no_past">Geçmiş etkinlik yok</string>
     <string name="events_past_header">Geçmiş ve tamamlanan etkinlikler</string>
+    <string name="satispay_info_title">Satispay ile ödeme</string>
+    <string name="satispay_info_text">Bu uygulama Satispay ile ödemeyi destekler: kulüp Satispay\'i etkinleştirdi, ön kaydını yaptığın turnuvaların ücretini doğrudan turnuva sayfasından ödeyebilirsin.</string>
+    <string name="satispay_info_ok">Anladım</string>
 </resources>

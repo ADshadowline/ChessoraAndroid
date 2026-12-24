@@ -520,4 +520,7 @@
     <string name="events_tab_past">Прошедшие</string>
     <string name="events_no_past">Нет прошедших событий</string>
     <string name="events_past_header">Прошедшие и завершённые события</string>
+    <string name="satispay_info_title">Оплата через Satispay</string>
+    <string name="satispay_info_text">Это приложение поддерживает оплату через Satispay: клуб подключил Satispay, и взнос за турниры, на которые вы записаны, можно оплатить прямо на странице турнира.</string>
+    <string name="satispay_info_ok">Понятно</string>
 </resources>

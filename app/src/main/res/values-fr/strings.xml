@@ -515,4 +515,7 @@
     <string name="events_tab_past">Passés</string>
     <string name="events_no_past">Aucun événement passé</string>
     <string name="events_past_header">Événements passés et terminés</string>
+    <string name="satispay_info_title">Paiements avec Satispay</string>
+    <string name="satispay_info_text">Cette application prend en charge le paiement avec Satispay : le club a activé Satispay et tu peux payer les frais des tournois auxquels tu es préinscrit directement depuis la fiche du tournoi.</string>
+    <string name="satispay_info_ok">J\'ai compris</string>
 </resources>

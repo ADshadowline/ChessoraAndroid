@@ -990,9 +990,13 @@ private fun ClubBrandingTopBar(
  * su un tondo bianco, che lo stacca dallo sfondo colorato della barra con gli ID FIDE/FSI. */
 @Composable
 private fun SatispayMark() {
+    // Al tocco: finestra che spiega che dall'app si può pagare con Satispay.
+    var showInfo by remember { mutableStateOf(false) }
     Box(
         modifier = Modifier
-            .padding(start = 6.dp)
+            .padding(start = 2.dp)
+            .clickable { showInfo = true }
+            .padding(4.dp)
             .size(20.dp)
             .background(androidx.compose.ui.graphics.Color.White, androidx.compose.foundation.shape.CircleShape),
         contentAlignment = Alignment.Center,
@@ -1001,6 +1005,25 @@ private fun SatispayMark() {
             painter = androidx.compose.ui.res.painterResource(R.drawable.ic_satispay),
             contentDescription = stringResource(R.string.club_satispay_enabled),
             modifier = Modifier.size(14.dp),
+        )
+    }
+    if (showInfo) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showInfo = false },
+            icon = {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_satispay),
+                    contentDescription = null,
+                    modifier = Modifier.size(36.dp),
+                )
+            },
+            title = { Text(stringResource(R.string.satispay_info_title)) },
+            text = { Text(stringResource(R.string.satispay_info_text)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { showInfo = false }) {
+                    Text(stringResource(R.string.satispay_info_ok))
+                }
+            },
         )
     }
 }

@@ -517,4 +517,7 @@
     <string name="events_tab_past">Trecute</string>
     <string name="events_no_past">Niciun eveniment trecut</string>
     <string name="events_past_header">Evenimente trecute și încheiate</string>
+    <string name="satispay_info_title">Plăți cu Satispay</string>
+    <string name="satispay_info_text">Această aplicație acceptă plata cu Satispay: clubul a activat Satispay și poți plăti taxa turneelor la care ești preînscris direct din pagina turneului.</string>
+    <string name="satispay_info_ok">Am înțeles</string>
 </resources>

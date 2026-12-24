@@ -514,4 +514,7 @@
     <string name="events_tab_past">Past</string>
     <string name="events_no_past">No past events</string>
     <string name="events_past_header">Past and finished events</string>
+    <string name="satispay_info_title">Payments with Satispay</string>
+    <string name="satispay_info_text">This app supports payment with Satispay: the club has enabled Satispay, so you can pay the fee of the tournaments you are registered for directly from the tournament page, with the \"Pay with Satispay\" button.</string>
+    <string name="satispay_info_ok">Got it</string>
 </resources>

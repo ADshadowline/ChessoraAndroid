@@ -514,4 +514,7 @@
     <string name="events_tab_past">Vergangen</string>
     <string name="events_no_past">Keine vergangenen Veranstaltungen</string>
     <string name="events_past_header">Vergangene und beendete Veranstaltungen</string>
+    <string name="satispay_info_title">Zahlungen mit Satispay</string>
+    <string name="satispay_info_text">Diese App unterstützt die Zahlung mit Satispay: Der Verein hat Satispay aktiviert, du kannst die Gebühr der Turniere, für die du angemeldet bist, direkt auf der Turnierseite bezahlen.</string>
+    <string name="satispay_info_ok">Verstanden</string>
 </resources>

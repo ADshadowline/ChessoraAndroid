@@ -535,4 +535,7 @@
     <string name="events_tab_past">Passati</string>
     <string name="events_no_past">Nessun evento passato</string>
     <string name="events_past_header">Eventi passati e conclusi</string>
+    <string name="satispay_info_title">Pagamenti con Satispay</string>
+    <string name="satispay_info_text">Questa applicazione supporta il pagamento con Satispay: il circolo ha attivato Satispay e puoi pagare la quota dei tornei a cui sei preiscritto direttamente dalla scheda del torneo, con il pulsante \"Paga con Satispay\".</string>
+    <string name="satispay_info_ok">Ho capito</string>
 </resources>
