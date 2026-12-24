@@ -47,6 +47,7 @@ import org.chessora.app.data.remote.dto.StartConversationResult
 import org.chessora.app.data.remote.dto.StartDirectConversationRequest
 import org.chessora.app.data.remote.dto.RegisterDeviceRequest
 import org.chessora.app.data.remote.dto.ReportDeliveryRequest
+import org.chessora.app.data.remote.dto.ReportUsageRequest
 import org.chessora.app.data.remote.dto.ResolveClubResponse
 import org.chessora.app.data.remote.dto.ShopHasProducts
 import org.chessora.app.data.remote.dto.ShopProduct
@@ -522,6 +523,9 @@ interface ChessoraApi {
 
     @POST("api/devices/register")
     suspend fun registerDevice(@Body request: RegisterDeviceRequest)
+
+    @POST("api/devices/usage")
+    suspend fun reportUsage(@Body request: ReportUsageRequest)
 
     @POST("api/devices/messages/{idMessage}/delivered")
     suspend fun reportNotificationDelivered(@Path("idMessage") idMessage: Int, @Body request: ReportDeliveryRequest)

@@ -13,6 +13,11 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.69.0", "dicembre 2026", listOf(
+        "Nuova icona per la Classifica.",
+        "L'indicatore del motore di analisi in alto a destra ha l'immagine senza sfondo.",
+        "L'app registra quali funzioni usi (solo quale schermata e quando, nessun contenuto), per migliorare quelle più usate.",
+    )),
     AppRelease("1.68.0", "dicembre 2026", listOf(
         "Nuovo \"Allenamento\" in Il mio gioco: il motore Stockfish analizza da solo le tue partite (Lichess, Chess.com e quelle dal vivo) e prepara esercizi sui tuoi errori.",
         "\"Trova la mossa migliore\": ti ripropone le posizioni in cui hai sbagliato; gli esercizi tornano dopo 1, 3, 7, 21 giorni finché non li hai imparati.",

@@ -172,6 +172,12 @@ fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    // Utilizzo delle funzioni (scheda "App" della super-amministrazione): una schermata
+    // aperta = un utilizzo della sua route (vedi analytics/UsageTracker.kt).
+    val usageApp = LocalContext.current.applicationContext as org.chessora.app.ChessoraApplication
+    LaunchedEffect(backStackEntry?.id) {
+        org.chessora.app.analytics.UsageTracker.track(usageApp, backStackEntry?.destination?.route)
+    }
     val displayMode by sessionViewModel.displayMode.collectAsState()
     // Nome del circolo e utente collegato restano visibili anche nei menu e nelle schermate
     // interne (richiesta esplicita), con l'icona Home per tornare alla Home dell'app.

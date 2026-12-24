@@ -69,11 +69,11 @@ fun EngineRunningIndicator(onClick: () -> Unit) {
         modifier = Modifier.padding(end = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-            // Immagine del "pensatore" al posto dell'icona del processore (scelta dell'utente).
+            // Immagine del "pensatore" (scontornata, sfondo trasparente) al posto dell'icona del processore.
             Image(
                 painter = painterResource(R.drawable.engine_thinker),
                 contentDescription = "Motore di analisi in funzione",
-                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(5.dp)).alpha(if (waiting) 0.5f else pulse),
+                modifier = Modifier.size(28.dp).alpha(if (waiting) 0.5f else pulse),
             )
             Text(
                 when {

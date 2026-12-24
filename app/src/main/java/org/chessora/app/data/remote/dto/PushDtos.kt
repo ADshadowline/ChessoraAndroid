@@ -26,6 +26,19 @@ data class RegisterDeviceRequest(
     val appVersionCode: Int? = null,
 )
 
+/** Specchio di Chessora.Contracts.Push.ReportUsageRequest (POST api/devices/usage) -
+ * vedi analytics/UsageTracker.kt. [UsageItem.lastUsedAt] in ISO-8601 UTC. */
+@Serializable
+data class ReportUsageRequest(
+    val installId: String,
+    val idPlayer: Int? = null,
+    val appVersionName: String? = null,
+    val items: List<UsageItem>,
+)
+
+@Serializable
+data class UsageItem(val feature: String, val count: Int, val lastUsedAt: String)
+
 /** Specchio di Chessora.Contracts.Push.ReportDeliveryRequest (POST
  * /api/devices/messages/{idMessage}/delivered|read). */
 @Serializable

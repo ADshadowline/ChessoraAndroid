@@ -42,6 +42,10 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         askNotificationPermissionIfNeeded()
         reportNotificationReadIfNeeded()
+        // Utilizzo funzioni (scheda "App" della super-amministrazione): un'apertura dell'app.
+        if (savedInstanceState == null) {
+            org.chessora.app.analytics.UsageTracker.track(application as ChessoraApplication, org.chessora.app.analytics.UsageTracker.APP_OPEN)
+        }
 
         val pendingConversationId = intent?.getIntExtra(ChessoraFirebaseMessagingService.EXTRA_ID_CONVERSATION, -1)
             ?.takeIf { it >= 0 }
