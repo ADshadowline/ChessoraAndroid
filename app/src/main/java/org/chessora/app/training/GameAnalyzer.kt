@@ -147,13 +147,14 @@ object GameAnalyzer {
         if (san.size < 2) null else positions.take(san.size + 1) to san
     }.getOrNull()
 
+    /** Analisi con il motore: risultato per il socio + valutazioni complete da condividere. */
     suspend fun analyse(
         engine: StockfishEngine,
         game: CandidateGame,
         positions: List<String>,
         san: List<String>,
         depth: Int,
-    ): Pair<AnalyzedGame, List<Exercise>> {
+    ): Triple<AnalyzedGame, List<Exercise>, SharedEvals> {
         val evals = MutableList<WhiteEval?>(positions.size) { null }
         val best = MutableList<String?>(positions.size) { null }
         val pvs = MutableList<List<String>>(positions.size) { emptyList() }
@@ -164,6 +165,36 @@ object GameAnalyzer {
             best[i] = r.bestMove
             pvs[i] = line?.pv.orEmpty().take(8)
         }
+        val (analyzed, exercises) = build(game, positions, san, evals, best, pvs, depth)
+        return Triple(analyzed, exercises, SharedEvals.of(evals, best))
+    }
+
+    /** Risultato da un'analisi condivisa da un altro socio (nessun motore); null se le
+     * valutazioni non corrispondono alla partita. */
+    fun fromShared(game: CandidateGame, positions: List<String>, san: List<String>, shared: SharedEvals, depth: Int): Pair<AnalyzedGame, List<Exercise>>? {
+        if (shared.cp.size != positions.size || shared.mate.size != positions.size || shared.best.size != positions.size) return null
+        val evals = positions.indices.map { i ->
+            val m = shared.mate[i]
+            val c = shared.cp[i]
+            when {
+                m != null -> WhiteEval(null, m)
+                c != null -> WhiteEval(c / 100.0, null)
+                else -> null
+            }
+        }
+        val pvs = shared.best.map { b -> listOfNotNull(b) }
+        return build(game, positions, san, evals, shared.best, pvs, depth)
+    }
+
+    private fun build(
+        game: CandidateGame,
+        positions: List<String>,
+        san: List<String>,
+        evals: List<WhiteEval?>,
+        best: List<String?>,
+        pvs: List<List<String>>,
+        depth: Int,
+    ): Pair<AnalyzedGame, List<Exercise>> {
         val now = System.currentTimeMillis()
         val iAmWhite = game.myColor == "white"
         val judged = judgeMoves(positions, san, evals, best)
@@ -269,6 +300,19 @@ fun AnalyzedGame.evalAt(i: Int): WhiteEval? {
         mate != null -> WhiteEval(null, mate)
         cp != null -> WhiteEval(cp / 100.0, null)
         else -> null
+    }
+}
+
+/** Valutazioni complete di una partita (punto di vista del Bianco) con la mossa migliore per
+ * ogni posizione: il formato delle analisi condivise tra i soci (api/training/shared). */
+@kotlinx.serialization.Serializable
+data class SharedEvals(val cp: List<Int?>, val mate: List<Int?>, val best: List<String?>) {
+    companion object {
+        fun of(evals: List<WhiteEval?>, best: List<String?>) = SharedEvals(
+            cp = evals.map { e -> e?.takeIf { it.mate == null }?.pawns?.let { (it * 100).roundToInt() } },
+            mate = evals.map { it?.mate },
+            best = best,
+        )
     }
 }
 

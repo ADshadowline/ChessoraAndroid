@@ -58,7 +58,11 @@ fun TrainingHomeScreen(
 ) {
     val context = LocalContext.current
     val data by TrainingStore.data.collectAsState()
-    LaunchedEffect(Unit) { TrainingStore.load(context) }
+    LaunchedEffect(Unit) {
+        TrainingStore.load(context)
+        // Dopo una reinstallazione o da un altro telefono i dati tornano dal profilo Chessora.
+        (context.applicationContext as? org.chessora.app.ChessoraApplication)?.let { org.chessora.app.training.TrainingSync.sync(it) }
+    }
     val settings = TrainingSettings.load(context)
     val d = data
 

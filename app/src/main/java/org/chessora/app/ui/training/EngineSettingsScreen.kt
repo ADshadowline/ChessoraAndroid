@@ -216,13 +216,16 @@ fun EngineSettingsScreen() {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text("Azzerare l'allenamento?") },
-            text = { Text("Verranno cancellate le analisi, gli esercizi e i progressi salvati su questo telefono. Le partite restano dove sono.") },
+            text = { Text("Verranno cancellate le analisi, gli esercizi e i progressi, su questo telefono e sul tuo profilo Chessora. Le partite restano dove sono.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmClear = false
                     scope.launch {
                         TrainingStore.clear(context)
                         org.chessora.app.training.TrainingQueue.clear(context)
+                        (context.applicationContext as? org.chessora.app.ChessoraApplication)?.let {
+                            org.chessora.app.training.TrainingSync.deleteRemote(it)
+                        }
                     }
                 }) { Text("Azzera") }
             },

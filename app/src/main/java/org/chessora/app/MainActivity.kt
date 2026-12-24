@@ -49,13 +49,19 @@ class MainActivity : AppCompatActivity() {
             ?.takeIf { it >= 0 }
         // Notifica "analisi completata" dell'allenamento (training/AnalysisWorker).
         val openTraining = intent?.getBooleanExtra(org.chessora.app.training.AnalysisWorker.EXTRA_OPEN_TRAINING, false) == true
+        // Notifica fissa "analisi partite in corso": apre Motore e analisi.
+        val openEngine = intent?.getBooleanExtra(org.chessora.app.training.AnalysisWorker.EXTRA_OPEN_ENGINE, false) == true
 
         setContent {
             ChessoraTheme {
                 ChessoraNavHost(
                     pendingConversationId = pendingConversationId,
                     pendingTournamentId = pendingTournamentId,
-                    pendingOpenTraining = openTraining,
+                    pendingTrainingRoute = when {
+                        openEngine -> org.chessora.app.ui.navigation.ChessoraDestinations.TRAINING_ENGINE
+                        openTraining -> org.chessora.app.ui.navigation.ChessoraDestinations.TRAINING
+                        else -> null
+                    },
                 )
                 UpdateAvailableDialog()
             }

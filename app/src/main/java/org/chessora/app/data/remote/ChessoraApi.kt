@@ -312,6 +312,29 @@ interface ChessoraApi {
     @DELETE("api/games/{id}")
     suspend fun deleteMyGame(@Path("id") id: Int, @Query("idPlayer") idPlayer: Int)
 
+    /** Allenamento (training/TrainingSync.kt): analisi ed esercizi del socio salvati anche sul
+     * server (reinstallazione, cambio telefono, più dispositivi) + analisi condivise delle
+     * partite online tra i soci. [since] = serverTime della sincronizzazione precedente. */
+    @GET("api/training/sync")
+    suspend fun trainingSync(
+        @Query("idPlayer") idPlayer: Int,
+        @Query("since") since: String?,
+    ): org.chessora.app.data.remote.dto.TrainingSyncDto
+
+    @POST("api/training/upload")
+    suspend fun trainingUpload(@Body request: org.chessora.app.data.remote.dto.TrainingUploadRequest)
+
+    @DELETE("api/training")
+    suspend fun trainingDelete(@Query("idPlayer") idPlayer: Int)
+
+    @POST("api/training/shared/lookup")
+    suspend fun trainingSharedLookup(
+        @Body request: org.chessora.app.data.remote.dto.SharedLookupRequest,
+    ): List<org.chessora.app.data.remote.dto.SharedAnalysisDto>
+
+    @POST("api/training/shared")
+    suspend fun trainingSharedUpload(@Body request: org.chessora.app.data.remote.dto.SharedUploadRequest)
+
     @GET("api/video-news")
     suspend fun getVideoNews(@Query("club") club: String, @Query("limit") limit: Int = 20): List<VideoNewsItem>
 

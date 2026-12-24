@@ -91,6 +91,9 @@ data class TrainingData(
     val puzzlesFailed: Int = 0,
     /** Id dei puzzle Lichess già conteggiati (per non contarli due volte). */
     val puzzlesSeen: List<String> = emptyList(),
+    /** Partite ed esercizi modificati qui e non ancora inviati al server (TrainingSync). */
+    val dirtyGames: List<String> = emptyList(),
+    val dirtyExercises: List<String> = emptyList(),
 ) {
     fun dueExercises(now: Long = System.currentTimeMillis()) = exercises.filter { it.dueAt <= now }
 }
@@ -163,7 +166,7 @@ object TrainingStore {
     suspend fun recordExercise(context: Context, id: String, solved: Boolean, firstTry: Boolean) {
         val now = System.currentTimeMillis()
         update(context) { d ->
-            d.copy(exercises = d.exercises.map { e ->
+            d.copy(dirtyExercises = (d.dirtyExercises + id).distinct(), exercises = d.exercises.map { e ->
                 if (e.id != id) e else {
                     val box = when {
                         solved && firstTry -> (e.box + 1).coerceAtMost(INTERVAL_DAYS.lastIndex)
@@ -180,6 +183,7 @@ object TrainingStore {
                 }
             })
         }
+        (context.applicationContext as? org.chessora.app.ChessoraApplication)?.let { TrainingSync.pushSoon(it) }
     }
 
     suspend fun recordPuzzle(context: Context, puzzleId: String, solved: Boolean) {

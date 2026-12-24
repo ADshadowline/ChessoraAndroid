@@ -142,11 +142,11 @@ private val BOTTOM_TABS = listOf(
  * scelto nulla).
  */
 @Composable
-fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int? = null, pendingOpenTraining: Boolean = false) {
+fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int? = null, pendingTrainingRoute: String? = null) {
     val navController = rememberNavController()
     var unconsumedConversationId by remember { mutableStateOf(pendingConversationId) }
     var unconsumedTournamentId by remember { mutableStateOf(pendingTournamentId) }
-    var unconsumedOpenTraining by remember { mutableStateOf(pendingOpenTraining) }
+    var unconsumedTrainingRoute by remember { mutableStateOf(pendingTrainingRoute) }
     val sessionViewModel = chessoraViewModel { app -> SessionViewModel(app.repository, app.clubPreferences, app.authPreferences) }
     val selectedClub by sessionViewModel.selectedClub.collectAsState()
     val identityResolved by sessionViewModel.identityResolved.collectAsState()
@@ -217,11 +217,13 @@ fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int
         }
     }
 
-    // Tocco della notifica "analisi completata" (training/AnalysisWorker): apre Allenamento.
-    LaunchedEffect(currentRoute, unconsumedOpenTraining) {
-        if (unconsumedOpenTraining && currentRoute in ChessoraDestinations.BOTTOM_BAR_ROUTES) {
-            unconsumedOpenTraining = false
-            navController.navigate(ChessoraDestinations.TRAINING)
+    // Tocco delle notifiche dell'allenamento (training/AnalysisWorker): "analisi completata"
+    // apre Allenamento, "analisi in corso" apre Motore e analisi.
+    LaunchedEffect(currentRoute, unconsumedTrainingRoute) {
+        val route = unconsumedTrainingRoute
+        if (route != null && currentRoute in ChessoraDestinations.BOTTOM_BAR_ROUTES) {
+            unconsumedTrainingRoute = null
+            navController.navigate(route)
         }
     }
 

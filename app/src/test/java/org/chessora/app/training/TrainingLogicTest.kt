@@ -92,6 +92,21 @@ class TrainingLogicTest {
         assertTrue(p.fen.contains(" w "))
     }
 
+    @Test
+    fun reusesSharedAnalysis() {
+        val g = candidate(sanMoves = "e4 e5 Qh5 Nc6")
+        val (positions, san) = GameAnalyzer.positionsOf(g)!!
+        val shared = SharedEvals(listOf(30, 30, 30, -60, -60), listOf(null, null, null, null, null), listOf("e2e4", "e7e5", "g1f3", "b8c6", null))
+        val (analyzed, exercises) = GameAnalyzer.fromShared(g, positions, san, shared, 16)!!
+        assertEquals(16, analyzed.depth)
+        assertEquals(listOf(30, 30, 30, -60, -60), analyzed.evalCp)
+        assertTrue(analyzed.accuracy != null)
+        // 2.Qh5 perde circa 17 punti: imprecisione, non ancora un esercizio.
+        assertTrue(exercises.isEmpty())
+        // Valutazioni di lunghezza sbagliata: si rianalizza.
+        assertEquals(null, GameAnalyzer.fromShared(g, positions, san, shared.copy(cp = listOf(1)), 16))
+    }
+
     private fun candidate(sanMoves: String? = null, pgn: String? = null) = CandidateGame(
         key = "k", source = "lichess", sourceId = "k", opponent = "x", myColor = "white", playedAt = 0,
         speed = "blitz", result = null, openingName = null, pgn = pgn, sanMoves = sanMoves,

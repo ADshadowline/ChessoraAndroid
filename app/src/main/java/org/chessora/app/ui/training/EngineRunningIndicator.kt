@@ -11,9 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import org.chessora.app.R
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,9 +37,10 @@ import org.chessora.app.training.AnalysisWorker
 private val EngineGold = Color(0xFFE6B800)
 
 /**
- * Piccolo indicatore nella barra in alto (sempre visibile): compare solo mentre il motore
+ * Piccolo indicatore nella barra in alto (sempre visibile): compare mentre il motore
  * analizza le partite in background (training/AnalysisWorker), con l'icona che pulsa e
- * l'avanzamento "3/12". Toccandolo si apre "Motore e analisi".
+ * l'avanzamento "3/12", e resta visibile ("In attesa") se "Analizza ora" è in coda per
+ * ripartire. Toccandolo si apre "Motore e analisi".
  */
 @Composable
 fun EngineRunningIndicator(onClick: () -> Unit) {
@@ -46,10 +48,13 @@ fun EngineRunningIndicator(onClick: () -> Unit) {
     val wm = remember { WorkManager.getInstance(context) }
     val now by remember { wm.getWorkInfosForUniqueWorkFlow(AnalysisWorker.NOW_NAME) }.collectAsState(initial = emptyList())
     val periodic by remember { wm.getWorkInfosForUniqueWorkFlow(AnalysisWorker.PERIODIC_NAME) }.collectAsState(initial = emptyList())
-    val running = (now + periodic).firstOrNull { it.state == WorkInfo.State.RUNNING } ?: return
+    val running = (now + periodic).firstOrNull { it.state == WorkInfo.State.RUNNING }
+    // "Analizza ora" interrotta (es. app chiusa) o in attesa di rete: è in coda e ripartirà.
+    val waiting = running == null && now.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
+    if (running == null && !waiting) return
 
-    val done = running.progress.getInt(AnalysisWorker.PROGRESS_DONE, -1)
-    val total = running.progress.getInt(AnalysisWorker.PROGRESS_TOTAL, -1)
+    val done = running?.progress?.getInt(AnalysisWorker.PROGRESS_DONE, -1) ?: -1
+    val total = running?.progress?.getInt(AnalysisWorker.PROGRESS_TOTAL, -1) ?: -1
     val pulse by rememberInfiniteTransition(label = "engine").animateFloat(
         initialValue = 1f,
         targetValue = 0.35f,
@@ -64,14 +69,18 @@ fun EngineRunningIndicator(onClick: () -> Unit) {
         modifier = Modifier.padding(end = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-            Icon(
-                Icons.Default.Memory,
+            // Immagine del "pensatore" al posto dell'icona del processore (scelta dell'utente).
+            Image(
+                painter = painterResource(R.drawable.engine_thinker),
                 contentDescription = "Motore di analisi in funzione",
-                tint = EngineGold,
-                modifier = Modifier.size(18.dp).alpha(pulse),
+                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(5.dp)).alpha(if (waiting) 0.5f else pulse),
             )
             Text(
-                if (total > 0) " ${done.coerceAtLeast(0)}/$total" else " Analisi",
+                when {
+                    waiting -> " In attesa"
+                    total > 0 -> " ${done.coerceAtLeast(0)}/$total"
+                    else -> " Analisi"
+                },
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = EngineGold,

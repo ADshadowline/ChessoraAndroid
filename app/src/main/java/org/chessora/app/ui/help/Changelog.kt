@@ -19,6 +19,8 @@ val APP_CHANGELOG: List<AppRelease> = listOf(
         "Puzzle di Lichess: puzzle del giorno e puzzle per tema (forchette, matti, finali…), con il tema consigliato in base a dove sbagli di più.",
         "\"Le mie aperture\": il tuo repertorio reale con risultati e precisione, e le mosse abituali da correggere con l'allenatore.",
         "\"Motore e analisi\": scegli se il motore lavora solo di notte, tutto il giorno o in fasce orarie, solo in carica o con Wi-Fi, e quanto in profondità.",
+        "Le analisi e i progressi sono salvati anche sul tuo profilo Chessora: dopo una reinstallazione o su un altro telefono non si rifà nulla. Le partite online già analizzate da altri soci non vengono rianalizzate.",
+        "Mentre il motore lavora lo vedi sempre: un indicatore nella barra in alto e una notifica con l'avanzamento e il pulsante Ferma.",
     )),
     AppRelease("1.67.9", "dicembre 2026", listOf(
         "Toccando il simbolo Satispay in alto a destra si apre una spiegazione: l'app supporta il pagamento con Satispay delle quote dei tornei.",

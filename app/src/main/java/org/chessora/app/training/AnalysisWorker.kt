@@ -1,7 +1,10 @@
 package org.chessora.app.training
 
 import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.pm.ServiceInfo
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -11,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.ForegroundInfo
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
@@ -30,8 +34,11 @@ import org.chessora.app.engine.StockfishEngine
  * Analisi automatica delle partite del socio con Stockfish (vedi GameAnalyzer). Parte
  * periodicamente (ogni 15 minuti circa, quando Android lo consente e le condizioni scelte -
  * in carica, Wi-Fi - sono rispettate); fuori dalla fascia oraria scelta esce subito.
- * Ogni esecuzione lavora al massimo [RUN_BUDGET_MS] (Android ferma i lavori dopo 10 minuti)
- * e salva dopo ogni partita, così un'interruzione non fa perdere il lavoro già fatto.
+ * Quando Android lo consente gira come servizio in primo piano, con una notifica fissa
+ * ("Analisi partite in corso 3/120", pulsante Ferma): così non si interrompe chiudendo l'app e
+ * può lavorare a lungo. Altrimenti (avvio dal background vietato) lavora al massimo
+ * [RUN_BUDGET_MS], il limite dei lavori normali. Salva dopo ogni partita, così
+ * un'interruzione non fa perdere il lavoro già fatto.
  */
 class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -42,13 +49,16 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
         if (!forced && (!settings.enabled || !settings.isInWindow())) return Result.success()
 
         val started = System.currentTimeMillis()
+        val foreground = updateForeground(app, null, null)
+        val budget = if (foreground) FOREGROUND_BUDGET_MS else RUN_BUDGET_MS
         val engine = StockfishEngine(app)
         var analyzed = 0
         var newExercises = 0
         var remaining = 0
         var message: String? = null
         try {
-            if (!EngineNetworks.isReady(app)) EngineNetworks.download(app) { }
+            // Prima le novità dal server (altri dispositivi, reinstallazione): niente doppioni.
+            TrainingSync.pull(app)
             val data = TrainingStore.load(app)
             val known = data.games.map { it.key }.toSet() + data.skipped
             val queue = TrainingQueue.load(app)
@@ -66,12 +76,19 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
             if (pending.isEmpty()) {
                 message = "Nessuna partita nuova da analizzare."
             } else {
-                // In background si usano pochi processori: il telefono resta reattivo.
-                engine.start(threads = 2, hashMb = 64)
+                val depth = settings.depth.depth
+                // Analisi già fatte da altri soci (partite online), lette a blocchi.
+                val shared = mutableMapOf<String, Pair<Int, SharedEvals>>()
+                val toShare = mutableListOf<Triple<String, Int, SharedEvals>>()
+                var fromShared = 0
                 for ((index, game) in pending.withIndex()) {
+                    if (index % LOOKUP_CHUNK == 0) {
+                        shared += TrainingSync.lookupShared(app, pending.drop(index).take(LOOKUP_CHUNK).map { it.key }, depth)
+                    }
                     // Avanzamento per l'indicatore nella barra in alto (ui/training/EngineRunningIndicator).
                     setProgress(workDataOf(PROGRESS_DONE to index, PROGRESS_TOTAL to pending.size))
-                    if (isStopped || System.currentTimeMillis() - started > RUN_BUDGET_MS) break
+                    if (foreground) updateForeground(app, index, pending.size)
+                    if (isStopped || System.currentTimeMillis() - started > budget) break
                     if (!forced && !settings.isInWindow()) break
                     val parsed = GameAnalyzer.positionsOf(game)
                     if (parsed == null) {
@@ -79,23 +96,48 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
                         remaining--
                         continue
                     }
-                    val (analyzedGame, exercises) = GameAnalyzer.analyse(engine, game, parsed.first, parsed.second, settings.depth.depth)
+                    val reused = shared[game.key]?.let { (d, evals) -> GameAnalyzer.fromShared(game, parsed.first, parsed.second, evals, d) }
+                    val (analyzedGame, exercises) = if (reused != null) {
+                        fromShared++
+                        reused
+                    } else {
+                        if (!engine.isRunning) {
+                            if (!EngineNetworks.isReady(app)) EngineNetworks.download(app) { }
+                            // In background si usano pochi processori: il telefono resta reattivo.
+                            engine.start(threads = 2, hashMb = 64)
+                        }
+                        val (g, ex, evals) = GameAnalyzer.analyse(engine, game, parsed.first, parsed.second, depth)
+                        toShare += Triple(game.key, depth, evals)
+                        g to ex
+                    }
                     TrainingStore.update(app) { d ->
                         val existing = d.exercises.map { it.id }.toSet()
+                        val added = exercises.filter { it.id !in existing }
                         d.copy(
                             games = d.games.filter { it.key != analyzedGame.key } + analyzedGame,
-                            exercises = d.exercises + exercises.filter { it.id !in existing },
+                            exercises = d.exercises + added,
+                            dirtyGames = (d.dirtyGames + analyzedGame.key).distinct(),
+                            dirtyExercises = (d.dirtyExercises + added.map { it.id }).distinct(),
                         )
                     }
                     analyzed++
                     remaining--
                     newExercises += exercises.size
+                    // Ogni tanto si salva anche sul server, così un'interruzione non perde nulla.
+                    if (analyzed % SYNC_EVERY == 0) {
+                        TrainingSync.uploadShared(app, toShare.toList())
+                        toShare.clear()
+                        TrainingSync.push(app)
+                    }
                 }
+                TrainingSync.uploadShared(app, toShare.toList())
+                TrainingSync.push(app)
                 // La coda salvata perde le partite appena analizzate (o scartate).
                 val done = TrainingStore.load(app).let { d -> d.games.map { it.key }.toSet() + d.skipped }
                 TrainingQueue.save(app, TrainingQueue.load(app).let { q -> q.copy(games = q.games.filter { it.key !in done }) })
                 message = buildString {
                     append("Analizzate $analyzed partite")
+                    if (fromShared > 0) append(" ($fromShared già analizzate da altri soci)")
                     if (newExercises > 0) append(", $newExercises nuovi esercizi")
                     if (remaining > 0) append(" ($remaining in coda)")
                     append('.')
@@ -120,6 +162,47 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
         if (forced && remaining > 0 && analyzed > 0 && !isStopped) TrainingScheduler.continueNow(app)
         if (settings.notify && newExercises > 0) notifyDone(app, analyzed, newExercises)
         return Result.success()
+    }
+
+    /** Notifica fissa del servizio in primo piano; false se Android non consente di avviarlo
+     * (es. avvio dal background su Android 12+): si prosegue come lavoro normale. */
+    private suspend fun updateForeground(context: Context, done: Int?, total: Int?): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(ENGINE_CHANNEL, "Motore di analisi", NotificationManager.IMPORTANCE_LOW).apply {
+                    description = "Analisi delle partite in corso con Stockfish"
+                    setShowBadge(false)
+                },
+            )
+        }
+        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra(EXTRA_OPEN_ENGINE, true)
+        }?.let { PendingIntent.getActivity(context, 7302, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+        val text = if (done != null && total != null) "Partita ${done + 1} di $total" else "Preparazione delle partite…"
+        val notification = NotificationCompat.Builder(context, ENGINE_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Analisi partite in corso")
+            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.engine_thinker))
+            .setContentText(text)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setProgress(total ?: 0, done ?: 0, total == null)
+            .setContentIntent(open)
+            .addAction(0, "Ferma", WorkManager.getInstance(context).createCancelPendingIntent(id))
+            .build()
+        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ForegroundInfo(ENGINE_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else ForegroundInfo(ENGINE_NOTIFICATION_ID, notification)
+        return try {
+            setForeground(info)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private fun notifyDone(context: Context, analyzed: Int, exercises: Int) {
@@ -154,8 +237,15 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
     companion object {
         const val KEY_FORCED = "forced"
         const val PROGRESS_DONE = "done"
+        private const val LOOKUP_CHUNK = 300
+        private const val SYNC_EVERY = 10
         const val PROGRESS_TOTAL = "total"
         const val EXTRA_OPEN_TRAINING = "open_training"
+        const val EXTRA_OPEN_ENGINE = "open_engine"
+        private const val ENGINE_CHANNEL = "training_engine"
+        private const val ENGINE_NOTIFICATION_ID = 7302
+        /** In primo piano: fino a 5 ore per esecuzione (Android 15 limita a 6 ore al giorno). */
+        private const val FOREGROUND_BUDGET_MS = 5 * 60 * 60_000L
         const val PERIODIC_NAME = "training-analysis"
         const val NOW_NAME = "training-analysis-now"
         private const val NOTIFICATION_ID = 7301

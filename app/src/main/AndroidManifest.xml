@@ -11,7 +11,8 @@
       ui/pairings/RoundPublishedOverlay.kt) fa vibrare il telefono 5 secondi -
       permesso "normale", nessuna richiesta a runtime necessaria.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -20,6 +21,11 @@
          runtime solo al primo tocco sul microfono. La fotocamera NON serve come permesso:
          la foto si scatta con l'app fotocamera di sistema (ACTION_IMAGE_CAPTURE). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- FOREGROUND_SERVICE(_DATA_SYNC): l'analisi delle partite con Stockfish (training/
+         AnalysisWorker) gira come servizio in primo piano con una notifica fissa, così non si
+         interrompe chiudendo l'app e non ha il limite di 10 minuti dei lavori in background. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:name=".ChessoraApplication"
@@ -75,6 +81,12 @@
         <!-- Servizio FCM: riceve i messaggi push e i refresh del token (vedi
              push/ChessoraFirebaseMessagingService.kt). Dichiarato con priorità
              di default: il sistema lo avvia anche ad app chiusa. -->
+        <!-- Servizio di WorkManager per i lavori lunghi in primo piano (training/AnalysisWorker). -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
         <service
             android:name=".push.ChessoraFirebaseMessagingService"
             android:exported="false">
