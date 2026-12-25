@@ -42,7 +42,14 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Replay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,6 +96,9 @@ data class AnalysisSettings(
     val lines: Int = 3,
     val threads: Int = defaultThreads(),
     val hashMb: Int = 64,
+    /** Commento a voce delle mosse (analisi della partita) e tipo di voce. */
+    val voiceOn: Boolean = true,
+    val voiceMale: Boolean = false,
 ) {
     companion object {
         val HASH_OPTIONS = listOf(16, 32, 64, 128, 256)
@@ -107,6 +117,8 @@ data class AnalysisSettings(
                 lines = p.getInt("lines", d.lines),
                 threads = p.getInt("threads", d.threads).coerceIn(1, maxThreads()),
                 hashMb = p.getInt("hashMb", d.hashMb),
+                voiceOn = p.getBoolean("voiceOn", d.voiceOn),
+                voiceMale = p.getBoolean("voiceMale", d.voiceMale),
             )
         }
 
@@ -114,7 +126,8 @@ data class AnalysisSettings(
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("mode", s.mode.name).putBoolean("byDepth", s.byDepth).putInt("depth", s.depth)
                 .putInt("seconds", s.seconds).putInt("lines", s.lines).putInt("threads", s.threads)
-                .putInt("hashMb", s.hashMb).apply()
+                .putInt("hashMb", s.hashMb)
+                .putBoolean("voiceOn", s.voiceOn).putBoolean("voiceMale", s.voiceMale).apply()
         }
     }
 }
@@ -227,6 +240,29 @@ class ComputerAnalysisViewModel(private val app: ChessoraApplication) : ViewMode
     private val _gameSecond = MutableStateFlow<List<WhiteEval?>>(emptyList())
     val gameSecond: StateFlow<List<WhiteEval?>> = _gameSecond
 
+    /** Sintesi vocale, creata solo al primo commento da leggere. */
+    private var voice: MoveVoice? = null
+
+    fun speak(text: String) {
+        val s = _settings.value
+        if (!s.voiceOn) return
+        val v = voice ?: MoveVoice(app).also { voice = it }
+        v.male = s.voiceMale
+        v.speak(text)
+    }
+
+    fun stopVoice() {
+        voice?.stop()
+    }
+
+    /** Aggiorna solo le impostazioni della voce (senza rifare l'analisi). */
+    fun setVoice(on: Boolean, male: Boolean = _settings.value.voiceMale) {
+        val s = _settings.value.copy(voiceOn = on, voiceMale = male)
+        _settings.value = s
+        AnalysisSettings.save(app, s)
+        if (!on) stopVoice()
+    }
+
     fun start(settings: AnalysisSettings, positions: List<String>, index: Int) {
         AnalysisSettings.save(app, settings)
         _settings.value = settings
@@ -259,6 +295,7 @@ class ComputerAnalysisViewModel(private val app: ChessoraApplication) : ViewMode
 
     fun close() {
         job?.cancel()
+        stopVoice()
         _active.value = null
         _status.value = AnalysisStatus.Idle
         _lines.value = null
@@ -329,6 +366,7 @@ class ComputerAnalysisViewModel(private val app: ChessoraApplication) : ViewMode
 
     override fun onCleared() {
         job?.cancel()
+        voice?.shutdown()
         engine.close()
     }
 }
@@ -514,6 +552,12 @@ private fun GameSummary(
     }
     if (status !is AnalysisStatus.Running && done == evals.size) {
         val all = remember(evals, best, second) { judgeMoves(positions, sanMoves, evals, best, second) }
+        val explanations by produceState<GameExplanations?>(null, all) {
+            value = withContext(Dispatchers.Default) {
+                runCatching { explainGame(positions, sanMoves, evals, best, all) }.getOrNull()
+            }
+        }
+        MoveCommentary(vm, explanations, moveIndex)
         val judged = all.filter { it.judgement.negative }
         val counts = judged.groupingBy { it.judgement }.eachCount()
         val negatives = MoveJudgement.entries.filter { it.negative }
@@ -542,6 +586,84 @@ private fun GameSummary(
             }
         }
         JudgementLegend(all, modifier = Modifier.padding(top = 12.dp))
+    }
+}
+
+/**
+ * Commento della mossa mostrata (o il riassunto della partita sulla posizione iniziale), letto
+ * a voce se il commento vocale è attivo: al termine dell'analisi il riassunto, poi la mossa
+ * su cui ci si ferma mentre si scorre la partita.
+ */
+@Composable
+private fun MoveCommentary(vm: ComputerAnalysisViewModel, explanations: GameExplanations?, moveIndex: Int) {
+    val settings by vm.settings.collectAsState()
+    val ex = explanations ?: return
+    val move = ex.moves[moveIndex]
+    var spokenIndex by remember { mutableStateOf<Int?>(null) }
+
+    fun textFor(index: Int): String? = if (index == 0) ex.summarySpoken else ex.moves[index]?.spoken
+
+    // Fine analisi: riassunto della partita.
+    LaunchedEffect(ex) {
+        if (settings.voiceOn) vm.speak(ex.summarySpoken)
+        spokenIndex = moveIndex
+    }
+    // Spostandosi tra le mosse: commento di quella su cui ci si ferma (breve attesa per non
+    // parlare a ogni passaggio quando si scorre velocemente).
+    LaunchedEffect(moveIndex, settings.voiceOn) {
+        if (!settings.voiceOn) {
+            vm.stopVoice()
+            return@LaunchedEffect
+        }
+        if (spokenIndex == moveIndex) return@LaunchedEffect
+        kotlinx.coroutines.delay(450)
+        spokenIndex = moveIndex
+        val text = textFor(moveIndex)
+        if (text != null) vm.speak(text) else vm.stopVoice()
+    }
+    DisposableEffect(Unit) { onDispose { vm.stopVoice() } }
+
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (move != null) {
+                    JudgementBadge(move.judgement, 22.dp, modifier = Modifier.padding(end = 8.dp))
+                    Text(move.judgement.label, color = move.judgement.color, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                } else {
+                    Text(if (moveIndex == 0) "Riassunto della partita" else "Commento", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                }
+                if (settings.voiceOn) {
+                    TextButton(onClick = {
+                        vm.setVoice(true, male = !settings.voiceMale)
+                        textFor(moveIndex)?.let { vm.speak(it) }
+                    }) { Text(if (settings.voiceMale) "Voce ♂" else "Voce ♀") }
+                }
+                IconButton(onClick = { textFor(moveIndex)?.let { vm.setVoice(true); vm.speak(it) } }) {
+                    Icon(Icons.Default.Replay, contentDescription = "Riascolta")
+                }
+                IconButton(onClick = { vm.setVoice(!settings.voiceOn) }) {
+                    Icon(
+                        if (settings.voiceOn) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                        contentDescription = if (settings.voiceOn) "Disattiva la voce" else "Attiva la voce",
+                    )
+                }
+            }
+            when {
+                move != null -> {
+                    Text(move.headline, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 8.dp))
+                    move.details.forEach {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp, end = 8.dp))
+                    }
+                }
+                moveIndex == 0 -> ex.summary.forEach {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp, end = 8.dp))
+                }
+                else -> Text("Nessun commento per questa mossa.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }
 
@@ -704,6 +826,23 @@ private fun AnalysisSettingsDialog(initial: AnalysisSettings, onDismiss: () -> U
                     AnalysisSettings.HASH_OPTIONS.forEach { mb ->
                         FilterChip(s.hashMb == mb, { s = s.copy(hashMb = mb) }, { Text("$mb MB") })
                     }
+                }
+                if (s.mode == AnalysisMode.GAME) {
+                    SettingLabel("Commento a voce")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(s.voiceOn, { s = s.copy(voiceOn = true) }, { Text("Attivo") })
+                        FilterChip(!s.voiceOn, { s = s.copy(voiceOn = false) }, { Text("Disattivato") })
+                    }
+                    if (s.voiceOn) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(!s.voiceMale, { s = s.copy(voiceMale = false) }, { Text("Voce femminile") })
+                            FilterChip(s.voiceMale, { s = s.copy(voiceMale = true) }, { Text("Voce maschile") })
+                        }
+                    }
+                    Text(
+                        "Ogni mossa viene spiegata per iscritto; con il commento attivo una voce la legge mentre scorri la partita.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
                 Text(
                     "Più profondità o tempo = analisi più precisa ma più lenta. Motore Stockfish 17.1 (software libero, licenza GPL v3, sorgenti su github.com/official-stockfish/Stockfish).",

@@ -107,4 +107,11 @@
 
     </application>
 
+    <!-- Android 11+: senza questa dichiarazione la sintesi vocale (commento alle mosse) non trova il motore TTS. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
 </manifest>

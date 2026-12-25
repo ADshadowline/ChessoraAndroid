@@ -13,6 +13,11 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.70.0", "dicembre 2026", listOf(
+        "Analisi computer della partita: ogni mossa ha un commento che spiega perché è sbagliata o perché è buona (pezzi lasciati in presa, matti, forchette, sviluppo, arrocco, finali…), con la mossa migliore e il suo motivo.",
+        "Ogni commento inizia con una sintesi di pochi secondi del problema; le frasi cambiano di mossa in mossa per non ripetersi.",
+        "Commento a voce mentre scorri la partita, con voce femminile o maschile; si disattiva dal pulsante dell'altoparlante o dai Parametri dell'analisi. Sulla posizione iniziale c'è il riassunto della partita.",
+    )),
     AppRelease("1.69.0", "dicembre 2026", listOf(
         "Nuova icona per la Classifica.",
         "L'indicatore del motore di analisi in alto a destra ha l'immagine senza sfondo.",
