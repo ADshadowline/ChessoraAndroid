@@ -396,7 +396,9 @@ private val GRAPHIC_ICONS = mapOf(
     "myGames" to R.drawable.gfx_icon_my_games,
     "chessClock" to R.drawable.gfx_icon_chess_clock,
     "shop" to R.drawable.gfx_icon_shop,
-    "video" to R.drawable.gfx_icon_video,
+    // Icona con il volto di Alessio Boraso sospesa in attesa della sua autorizzazione: per ora
+    // sempre la scacchiera (l'immagine è in ChessoraAndroid/design/pending/gfx_icon_video.png).
+    "video" to R.drawable.gfx_icon_video_alt,
     "tournamentManager" to R.drawable.gfx_icon_tournament_manager,
     "messaging" to R.drawable.gfx_icon_messaging,
     "settings" to R.drawable.gfx_icon_settings,
@@ -526,12 +528,10 @@ private fun DesktopHomeGrid(
     /** Impostazioni → "Usa grafica": vedi [GRAPHIC_ICONS]. */
     useGraphicIcons: Boolean = true,
 ) {
-    // Icona "Video": a ogni ingresso nella Home si sceglie a caso tra le due grafiche (su
-    // richiesta) - remember senza chiavi, quindi resta la stessa finché si resta qui.
-    val videoAlt = remember { kotlin.random.Random.nextBoolean() }
+    // Icona "Video": la scelta a caso tra due grafiche è sospesa (vedi GRAPHIC_ICONS["video"]).
+    val videoAlt = false
     fun graphicFor(id: String): Int? = when {
         !useGraphicIcons -> null
-        id == "video" && videoAlt -> R.drawable.gfx_icon_video_alt
         else -> GRAPHIC_ICONS[id]
     }
     // Messaggi e Impostazioni sono ancorate agli angoli in basso (sinistra/destra), non

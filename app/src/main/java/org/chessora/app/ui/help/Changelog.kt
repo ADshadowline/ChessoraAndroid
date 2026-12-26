@@ -13,6 +13,9 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.70.2", "dicembre 2026", listOf(
+        "L'icona Video della Home usa sempre la grafica con la scacchiera.",
+    )),
     AppRelease("1.70.1", "dicembre 2026", listOf(
         "Corretta la chiusura improvvisa dell'app usando il motore di analisi: ora gli eventuali errori del motore sono mostrati nel riquadro.",
         "Se la rete neurale del motore è danneggiata viene cancellata e riscaricata da sola.",
