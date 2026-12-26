@@ -28,6 +28,8 @@ class StockfishEngine(private val context: Context) {
     private var process: Process? = null
     private var writer: BufferedWriter? = null
     private var output = Channel<String>(Channel.UNLIMITED)
+    /** Ultimi messaggi di errore del motore ("info string ERROR: ..."), per spiegare perché si è fermato. */
+    @Volatile private var lastErrors: List<String> = emptyList()
 
     val isRunning: Boolean get() = process?.isAlive == true
 
@@ -38,6 +40,7 @@ class StockfishEngine(private val context: Context) {
             close()
             val exe = executable()
             if (!exe.exists()) error("Motore non disponibile su questo dispositivo.")
+            lastErrors = emptyList()
             val p = ProcessBuilder(exe.absolutePath).redirectErrorStream(true).start()
             val channel = Channel<String>(Channel.UNLIMITED)
             output = channel
@@ -45,7 +48,13 @@ class StockfishEngine(private val context: Context) {
             writer = p.outputStream.bufferedWriter()
             thread(name = "stockfish-out", isDaemon = true) {
                 try {
-                    p.inputStream.bufferedReader().forEachLine { channel.trySend(it) }
+                    p.inputStream.bufferedReader().forEachLine { line ->
+                        if ("ERROR" in line) {
+                            android.util.Log.w("Stockfish", line)
+                            lastErrors = (lastErrors + line).takeLast(6)
+                        }
+                        channel.trySend(line)
+                    }
                 } catch (_: Exception) {
                 } finally {
                     channel.close()
@@ -79,8 +88,7 @@ class StockfishEngine(private val context: Context) {
         var finished = false
         try {
             while (true) {
-                val line = output.receiveCatching().getOrNull()
-                    ?: error("Il motore si è interrotto. Se è la prima analisi, prova a riscaricare la rete.")
+                val line = output.receiveCatching().getOrNull() ?: stopped()
                 if (line.startsWith("bestmove")) {
                     finished = true
                     val best = line.split(" ").getOrNull(1)?.takeIf { it != "(none)" }
@@ -94,11 +102,25 @@ class StockfishEngine(private val context: Context) {
             @Suppress("UNREACHABLE_CODE")
             EngineResult(emptyList(), null)
         } finally {
+            // Il motore può essere già stato chiuso (uscita dalla schermata): niente "stop" su un
+            // processo morto, altrimenti la scrittura fallisce (EPIPE) e l'app si chiude.
             if (!finished && isRunning) withContext(NonCancellable) {
-                send("stop")
+                if (runCatching { send("stop") }.isFailure) return@withContext
                 withTimeoutOrNull(3_000) { while (true) { val l = output.receiveCatching().getOrNull() ?: break; if (l.startsWith("bestmove")) break } }
             }
         }
+    }
+
+    /** Il motore si è chiuso da solo: se non è riuscito a caricare la rete neurale la si
+     * cancella, così alla prossima analisi viene riscaricata. */
+    private fun stopped(): Nothing {
+        val errors = lastErrors
+        android.util.Log.w("Stockfish", "Motore terminato. Errori: $errors")
+        if (errors.any { "network" in it.lowercase() || "nnue" in it.lowercase() }) {
+            EngineNetworks.deleteAll(context)
+            error("La rete neurale del motore non si è caricata: l'ho cancellata, alla prossima analisi verrà riscaricata.")
+        }
+        error("Il motore si è interrotto." + (errors.lastOrNull()?.let { " ($it)" } ?: ""))
     }
 
     fun close() {
@@ -111,6 +133,7 @@ class StockfishEngine(private val context: Context) {
 
     private fun send(command: String) {
         val w = writer ?: return
+        if (process?.isAlive != true) throw java.io.IOException("Il motore si è interrotto.")
         w.write(command)
         w.newLine()
         w.flush()

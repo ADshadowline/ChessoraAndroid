@@ -269,7 +269,7 @@ internal fun spokenSan(san: String): String {
 
 /* ------------------------------------------------------------------ composizione */
 
-private val TOKEN = Regex("\\{(\\w+)}")
+private val TOKEN = Regex("\\{(\\w+)\\}")
 
 /** Marcatore davanti alle mosse scritte: impedisce la maiuscola a inizio frase ("E4"). */
 private const val NO_CAPS = '\u0001'

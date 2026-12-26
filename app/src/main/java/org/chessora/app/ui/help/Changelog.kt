@@ -13,6 +13,12 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.70.1", "dicembre 2026", listOf(
+        "Corretta la chiusura improvvisa dell'app usando il motore di analisi: ora gli eventuali errori del motore sono mostrati nel riquadro.",
+        "Se la rete neurale del motore è danneggiata viene cancellata e riscaricata da sola.",
+        "Il commento alle mosse compare già mentre il motore analizza la partita; in \"Analisi della posizione\" c'è il pulsante \"Commenta tutta la partita\".",
+        "Voce maschile vera (sintesi vocale di Google) quando quella predefinita del telefono ha solo la voce femminile.",
+    )),
     AppRelease("1.70.0", "dicembre 2026", listOf(
         "Analisi computer della partita: ogni mossa ha un commento che spiega perché è sbagliata o perché è buona (pezzi lasciati in presa, matti, forchette, sviluppo, arrocco, finali…), con la mossa migliore e il suo motivo.",
         "Ogni commento inizia con una sintesi di pochi secondi del problema; le frasi cambiano di mossa in mossa per non ripetersi.",

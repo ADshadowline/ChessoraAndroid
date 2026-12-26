@@ -33,6 +33,11 @@ object EngineNetworks {
 
     fun file(context: Context, name: String) = File(dir(context), name)
 
+    /** Cancella le reti (es. non caricate dal motore): verranno riscaricate. */
+    fun deleteAll(context: Context) {
+        ALL.forEach { file(context, it).delete() }
+    }
+
     fun isReady(context: Context): Boolean = ALL.all { file(context, it).let { f -> f.isFile && f.length() > 0 } }
 
     /** Scarica le reti mancanti; [onProgress] da 0 a 1 sul totale dei byte. */

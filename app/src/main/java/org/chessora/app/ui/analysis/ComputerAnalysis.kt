@@ -269,7 +269,7 @@ class ComputerAnalysisViewModel(private val app: ChessoraApplication) : ViewMode
         _active.value = settings.mode
         job?.cancel()
         job = viewModelScope.launch {
-            run {
+            guarded {
                 prepare(settings)
                 when (settings.mode) {
                     AnalysisMode.POSITION -> analysePosition(positions.getOrElse(index) { positions.first() })
@@ -285,7 +285,7 @@ class ComputerAnalysisViewModel(private val app: ChessoraApplication) : ViewMode
             _status.value is AnalysisStatus.Error || !engine.isRunning) return
         if (_lines.value?.first == fen) return
         job?.cancel()
-        job = viewModelScope.launch { run { analysePosition(fen) } }
+        job = viewModelScope.launch { guarded { analysePosition(fen) } }
     }
 
     fun stop() {
@@ -301,7 +301,10 @@ class ComputerAnalysisViewModel(private val app: ChessoraApplication) : ViewMode
         _lines.value = null
     }
 
-    private suspend fun run(block: suspend () -> Unit) {
+    /** Esegue l'analisi mostrando gli errori del motore invece di chiudere l'app. (Si chiamava
+     * "run", ma dentro launch {} vinceva la run{} della libreria standard e gli errori non
+     * venivano mai intercettati.) */
+    private suspend fun guarded(block: suspend () -> Unit) {
         try {
             block()
         } catch (e: CancellationException) {
@@ -498,7 +501,15 @@ fun ComputerAnalysisSection(
                     is AnalysisStatus.Error -> Text(s.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     else -> {}
                 }
-                if (active == AnalysisMode.POSITION) PositionLines(vm) else GameSummary(vm, positions, sanMoves, moveIndex, onJumpTo)
+                if (active == AnalysisMode.POSITION) {
+                    PositionLines(vm)
+                    OutlinedButton(
+                        onClick = { vm.start(settings.copy(mode = AnalysisMode.GAME), positions, moveIndex) },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    ) { Text("Commenta tutta la partita (anche a voce)") }
+                } else {
+                    GameSummary(vm, positions, sanMoves, moveIndex, onJumpTo)
+                }
             }
         }
     }
@@ -550,14 +561,21 @@ private fun GameSummary(
     evals.getOrNull(moveIndex)?.let {
         Text("Valutazione dopo questa mossa: ${it.label()}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
     }
-    if (status !is AnalysisStatus.Running && done == evals.size) {
+    // Commento man mano che il motore procede (ricalcolato ogni 4 posizioni) e completo alla fine.
+    val complete = status !is AnalysisStatus.Running && done == evals.size
+    val step = if (complete) Int.MAX_VALUE else done / 4
+    val explanations by produceState<GameExplanations?>(null, step) {
+        if (done < 2) return@produceState
+        val e = evals.toList()
+        val b = best.toList()
+        val sec = second.toList()
+        value = withContext(Dispatchers.Default) {
+            runCatching { explainGame(positions, sanMoves, e, b, judgeMoves(positions, sanMoves, e, b, sec)) }.getOrNull()
+        } ?: value
+    }
+    MoveCommentary(vm, explanations, moveIndex, complete)
+    if (complete) {
         val all = remember(evals, best, second) { judgeMoves(positions, sanMoves, evals, best, second) }
-        val explanations by produceState<GameExplanations?>(null, all) {
-            value = withContext(Dispatchers.Default) {
-                runCatching { explainGame(positions, sanMoves, evals, best, all) }.getOrNull()
-            }
-        }
-        MoveCommentary(vm, explanations, moveIndex)
         val judged = all.filter { it.judgement.negative }
         val counts = judged.groupingBy { it.judgement }.eachCount()
         val negatives = MoveJudgement.entries.filter { it.negative }
@@ -595,16 +613,17 @@ private fun GameSummary(
  * su cui ci si ferma mentre si scorre la partita.
  */
 @Composable
-private fun MoveCommentary(vm: ComputerAnalysisViewModel, explanations: GameExplanations?, moveIndex: Int) {
+private fun MoveCommentary(vm: ComputerAnalysisViewModel, explanations: GameExplanations?, moveIndex: Int, complete: Boolean) {
     val settings by vm.settings.collectAsState()
     val ex = explanations ?: return
     val move = ex.moves[moveIndex]
     var spokenIndex by remember { mutableStateOf<Int?>(null) }
 
-    fun textFor(index: Int): String? = if (index == 0) ex.summarySpoken else ex.moves[index]?.spoken
+    fun textFor(index: Int): String? = if (index == 0) ex.summarySpoken.takeIf { complete } else ex.moves[index]?.spoken
 
     // Fine analisi: riassunto della partita.
-    LaunchedEffect(ex) {
+    LaunchedEffect(complete) {
+        if (!complete) return@LaunchedEffect
         if (settings.voiceOn) vm.speak(ex.summarySpoken)
         spokenIndex = moveIndex
     }
@@ -658,6 +677,10 @@ private fun MoveCommentary(vm: ComputerAnalysisViewModel, explanations: GameExpl
                         Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp, end = 8.dp))
                     }
                 }
+                moveIndex == 0 && !complete -> Text(
+                    "Il riassunto arriva a fine analisi; intanto scorri le mosse già analizzate per il commento.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 moveIndex == 0 -> ex.summary.forEach {
                     Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp, end = 8.dp))
                 }
