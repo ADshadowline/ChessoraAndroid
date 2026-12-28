@@ -13,6 +13,9 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.71.1", "dicembre 2026", listOf(
+        "Nuovo pulsante con la lampadina accanto alle frecce e a \"ruota scacchiera\": dopo l'analisi della partita si accende quando c'era una mossa migliore di quella giocata e spiega perché (anche a voce).",
+    )),
     AppRelease("1.71.0", "dicembre 2026", listOf(
         "Le partite già analizzate (a mano o dall'analisi automatica) si aprono con l'analisi già pronta, senza rifarla; si può sempre rifare con \"Rifai l'analisi\".",
         "Indice di qualità dell'analisi da 0 a 100 (Rapida, Base, Buona, Approfondita, Eccellente) con il consiglio su quanto aumentare profondità o tempo per farne una migliore e quanto durerà.",

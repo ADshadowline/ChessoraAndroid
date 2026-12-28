@@ -601,6 +601,71 @@ fun explainGame(
     return GameExplanations(out, summary, summarySpoken, summaryInterjection)
 }
 
+/** Spiegazione della mossa migliore per il pulsante accanto ai comandi della scacchiera. */
+data class BetterMove(
+    val ply: Int,
+    val judgement: MoveJudgement,
+    val playedSan: String,
+    val bestSan: String,
+    val lines: List<String>,
+    val spoken: String,
+)
+
+/**
+ * Perché la mossa migliore del motore era meglio di quella giocata alla semimossa [j].ply.
+ * Per gli sbagli si riusa il commento completo di [explainGame]; per le mosse buone ma non le
+ * migliori si dice cosa faceva la mossa del motore e quanto valeva in più. Null se la mossa
+ * giocata era già la migliore.
+ */
+fun explainBetterMove(
+    positions: List<String>,
+    sanMoves: List<String>,
+    evals: List<WhiteEval?>,
+    best: List<String?>,
+    judged: List<JudgedMove>,
+    j: JudgedMove,
+): BetterMove? {
+    val ply = j.ply
+    val bestUci = best.getOrNull(ply - 1) ?: return null
+    val played = playedUci(positions[ply - 1], positions[ply])
+    if (bestUci.equals(played, ignoreCase = true)) return null
+    val bf = featuresOf(positions[ply - 1], bestUci, ply) ?: return null
+    if (j.judgement.negative) {
+        val ex = explainGame(positions, sanMoves, evals, best, judged).moves[ply] ?: return null
+        return BetterMove(ply, j.judgement, j.san, bf.san, listOf(ex.headline) + ex.details, ex.spoken)
+    }
+    val before = evals.getOrNull(ply - 1) ?: return null
+    val after = evals.getOrNull(ply) ?: return null
+    fun moverPct(e: WhiteEval) = if (j.whiteMoved) e.whiteWinPct() else 100 - e.whiteWinPct()
+    val pb = moverPct(before).roundToInt()
+    val pp = moverPct(after).roundToInt().coerceAtMost(pb)
+    val picker = Picker(positions.lastOrNull()?.hashCode()?.plus(ply) ?: ply)
+    val slots = Slots().apply {
+        put("side", if (j.whiteMoved) "il Bianco" else "il Nero")
+        put("delside", if (j.whiteMoved) "del Bianco" else "del Nero")
+        put("n", ((ply + 1) / 2).toString())
+        move("san", j.san)
+        move("best", bf.san)
+        put("pb", pb.toString())
+        put("pp", pp.toString())
+    }
+    val speech = Speech()
+    speech.add(picker.pick(P.BM_INTRO, slots, ply), slots)
+    val prev = if (ply >= 2) featuresOf(positions[ply - 2], playedUci(positions[ply - 2], positions[ply - 1]), ply - 1) else null
+    val recapture = prev?.captured != null && prev.to == bf.to
+    val mateBefore = before.mate?.let { if (j.whiteMoved) it else -it }
+    val (pool, ds) = describe(bf, positions[ply - 1], ply, recapture, mateBefore, slots)
+    val d = picker.pick(pool, ds, ply)
+    if (d != null) {
+        ds.put("d", render(d, ds.text).replaceFirstChar { it.lowercaseChar() }, render(d, ds.spoken).replaceFirstChar { it.lowercaseChar() })
+        speech.add(picker.pick(P.B_CONNECT, ds, ply), ds)
+    } else {
+        speech.add(picker.pick(P.B_PLAIN, slots, ply), slots)
+    }
+    speech.add(picker.pick(if (pb - pp <= 1) P.BM_TINY else P.BM_EVAL, slots, ply), slots)
+    return BetterMove(ply, j.judgement, j.san, bf.san, speech.text, speech.voice.joinToString(" "))
+}
+
 private fun interjectionPool(j: MoveJudgement) = when (j) {
     MoveJudgement.BLUNDER -> P.I_BLUNDER
     MoveJudgement.MISTAKE -> P.I_MISTAKE

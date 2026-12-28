@@ -117,6 +117,8 @@ fun LichessGameViewerScreen(gameId: String) {
                         IconButton(onClick = { flipped = !flipped }) {
                             Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.chessboard_flip))
                         }
+                        // Mossa migliore e perché (attivo dopo l'analisi, se c'era di meglio).
+                        org.chessora.app.ui.analysis.BetterMoveButton(data.positions, sanMoves, moveIndex)
                     }
                     ComputerAnalysisSection(
                         positions = data.positions,

@@ -467,6 +467,27 @@ internal object MovePhrases {
     )
 
     /** Mossa migliore senza descrizione. */
+    /** Pulsante "mossa migliore" su una mossa buona ma non la migliore. */
+    val BM_INTRO = listOf(
+        "Alla mossa {n} {side} ha giocato {san}, ma c'era di meglio.",
+        "{san} va bene, però il motore preferiva un'altra mossa.",
+        "Con {san} {side} non sbaglia, ma non trova la mossa più forte.",
+        "{san} è giocabile, eppure si poteva fare di più.",
+        "Mossa {n}: {san} è buona, ma non la migliore.",
+        "Qui {side} gioca {san}; il computer aveva in mente altro.",
+    )
+    val BM_EVAL = listOf(
+        "Con {best} {side} avrebbe avuto il {pb}% di probabilità di vittoria, dopo {san} ne ha il {pp}%.",
+        "La differenza: {pb}% di probabilità di vittoria con {best}, {pp}% con {san}.",
+        "In numeri, {best} valeva il {pb}% di probabilità di vittoria, {san} il {pp}%.",
+        "Giocando {best} le probabilità di vittoria {delside} sarebbero state del {pb}% invece del {pp}%.",
+    )
+    val BM_TINY = listOf(
+        "La differenza è minima: in pratica le due mosse si equivalgono.",
+        "Scarto piccolissimo: anche {san} va benissimo.",
+        "Differenza quasi nulla, è più una questione di gusto.",
+    )
+
     val B_PLAIN = listOf(
         "Meglio era {best}.",
         "La mossa migliore era {best}.",

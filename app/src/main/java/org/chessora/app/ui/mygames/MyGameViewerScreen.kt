@@ -156,6 +156,8 @@ fun MyGameViewerScreen(gameId: Int, onEdit: (Int) -> Unit, onDeleted: () -> Unit
                 IconButton(onClick = { flipped = !flipped }) {
                     Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.chessboard_flip))
                 }
+                // Mossa migliore e perché (attivo dopo l'analisi, se c'era di meglio).
+                org.chessora.app.ui.analysis.BetterMoveButton(positions, sanMoves, moveIndex)
             }
             ComputerAnalysisSection(
                 positions = positions,

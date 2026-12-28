@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
@@ -887,6 +888,77 @@ fun MoveQualityBoardOverlay(
         ) {
             JudgementBadge(judgement, badge)
         }
+    }
+}
+
+/**
+ * Pulsante "mossa migliore" da mettere tra i comandi della scacchiera (frecce, ruota): attivo
+ * dopo l'analisi della partita quando nella mossa mostrata il motore preferiva un'altra mossa;
+ * apre la spiegazione del perché (e la legge a voce, se attiva).
+ */
+@Composable
+fun BetterMoveButton(positions: List<String>, sanMoves: List<String>, moveIndex: Int) {
+    val vm = chessoraViewModel { app -> ComputerAnalysisViewModel(app) }
+    val active by vm.active.collectAsState()
+    val evals by vm.gameEvals.collectAsState()
+    val best by vm.gameBest.collectAsState()
+    val second by vm.gameSecond.collectAsState()
+    val settings by vm.settings.collectAsState()
+    val judged = remember(evals, best, second, positions) {
+        if (active == AnalysisMode.GAME) judgeMoves(positions, sanMoves, evals, best, second) else emptyList()
+    }
+    val current = judged.firstOrNull { it.ply == moveIndex }
+    val enabled = current != null && current.judgement != MoveJudgement.BEST && current.judgement != MoveJudgement.GREAT &&
+        best.getOrNull(moveIndex - 1) != null
+    var shown by remember { mutableStateOf<BetterMove?>(null) }
+    var loading by remember { mutableStateOf(false) }
+
+    LaunchedEffect(loading) {
+        if (!loading || current == null) return@LaunchedEffect
+        val e = evals.toList()
+        val b = best.toList()
+        val result = withContext(Dispatchers.Default) {
+            runCatching { explainBetterMove(positions, sanMoves, e, b, judged, current) }.getOrNull()
+        }
+        loading = false
+        shown = result
+        if (result != null) vm.speak(result.spoken, VoiceMood.of(result.judgement))
+    }
+
+    IconButton(onClick = { loading = true }, enabled = enabled && !loading) {
+        Icon(
+            Icons.Default.Lightbulb,
+            contentDescription = "Mossa migliore: perché",
+            tint = if (enabled) (current?.judgement?.takeIf { it.negative }?.color ?: Color(0xFFE6B800))
+            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        )
+    }
+
+    shown?.let { bm ->
+        AlertDialog(
+            onDismissRequest = { shown = null; vm.stopVoice() },
+            icon = { JudgementBadge(bm.judgement, 32.dp) },
+            title = {
+                Text("Meglio ${bm.bestSan} invece di ${bm.playedSan}", textAlign = TextAlign.Center)
+            },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    bm.lines.forEachIndexed { i, line ->
+                        Text(line, fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Normal, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { shown = null; vm.stopVoice() }) { Text("Chiudi") } },
+            dismissButton = {
+                TextButton(onClick = {
+                    if (!settings.voiceOn) vm.setVoice(true)
+                    vm.speak(bm.spoken, VoiceMood.of(bm.judgement))
+                }) {
+                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+                    Text("Ascolta")
+                }
+            },
+        )
     }
 }
 
