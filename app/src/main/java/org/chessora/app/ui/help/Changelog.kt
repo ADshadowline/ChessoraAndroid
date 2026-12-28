@@ -13,6 +13,11 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.73.0", "dicembre 2026", listOf(
+        "Le mie partite: il pulsante + ora chiede se importare la partita da fotografia o compilarla a mano.",
+        "Importa da fotografia: fotografa il formulario scritto a mano (anche più pagine), l'app lo legge e controlla che ogni mossa sia legale; le mosse dubbie sono evidenziate e si correggono con un tocco, scegliendo tra le mosse legali.",
+        "Notazioni riconosciute: italiana, inglese, tedesca, francese e spagnola, algebrica breve o estesa.",
+    )),
     AppRelease("1.72.0", "dicembre 2026", listOf(
         "Gli esercizi \"Trova la mossa migliore\" ora sono solo vere combinazioni: niente più esercizi in cui basta prendere un pezzo lasciato in presa (sviste) o senza un guadagno da trovare.",
         "Ogni esercizio ha una difficoltà: Facile (categorie nazionali), Normale (candidato maestro e maestro), Difficile (maestro FIDE, maestro internazionale, grande maestro), con il filtro per allenarsi al proprio livello.",

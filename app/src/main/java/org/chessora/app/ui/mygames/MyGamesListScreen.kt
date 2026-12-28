@@ -34,6 +34,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +79,8 @@ fun MyGamesListScreen(
     onIdentify: () -> Unit,
     onAddGame: () -> Unit,
     onOpenGame: (Int) -> Unit,
+    /** "Importa da fotografia": foto del formulario scritto a mano (ScoresheetImportScreen). */
+    onImportPhoto: () -> Unit = {},
     /** "Invia in chat Chessora": il PDF è già in PendingChatShare, si sceglie il destinatario. */
     onShareToChat: () -> Unit = {},
 ) {
@@ -91,6 +95,8 @@ fun MyGamesListScreen(
     // dopo la scelta e va lì): PDF (scelta dell'app come prima), WhatsApp o chat Chessora.
     var shareMenuOpen by remember { mutableStateOf(false) }
     var shareTarget by remember { mutableStateOf(ShareTarget.PDF) }
+    // Il + chiede come inserire la partita: dalla foto del formulario o compilandola a mano.
+    var addMenuOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.load() }
     BackHandler(enabled = selectionMode) { selected = emptySet() }
@@ -194,8 +200,22 @@ fun MyGamesListScreen(
         },
         floatingActionButton = {
             if (!selectionMode) {
-                FloatingActionButton(onClick = onAddGame) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.mygames_add))
+                Box {
+                    FloatingActionButton(onClick = { addMenuOpen = true }) {
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.mygames_add))
+                    }
+                    DropdownMenu(expanded = addMenuOpen, onDismissRequest = { addMenuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Importa da fotografia") },
+                            leadingIcon = { Icon(Icons.Default.PhotoCamera, contentDescription = null) },
+                            onClick = { addMenuOpen = false; onImportPhoto() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Compilazione manuale") },
+                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                            onClick = { addMenuOpen = false; onAddGame() },
+                        )
+                    }
                 }
             }
         },

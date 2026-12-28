@@ -336,6 +336,21 @@ interface ChessoraApi {
     @POST("api/training/shared")
     suspend fun trainingSharedUpload(@Body request: org.chessora.app.data.remote.dto.SharedUploadRequest)
 
+    /** "Importa da fotografia" (scoresheet/): lettura asincrona del formulario con Claude sul server -
+     * si avvia, poi se ne chiede lo stato. La verifica delle mosse resta nell'app (chesslib). */
+    @Multipart
+    @POST("api/scoresheet/readings")
+    suspend fun startScoresheetReading(@Part pages: List<MultipartBody.Part>): org.chessora.app.scoresheet.ScoresheetReadingCreated
+
+    @GET("api/scoresheet/readings/{id}")
+    suspend fun getScoresheetReading(@Path("id") id: String): org.chessora.app.scoresheet.ScoresheetReadingStatus
+
+    @POST("api/scoresheet/readings/{id}/reread")
+    suspend fun rereadScoresheet(
+        @Path("id") id: String,
+        @Body request: org.chessora.app.scoresheet.ScoresheetRereadRequest,
+    ): org.chessora.app.scoresheet.ScoresheetReadingCreated
+
     @GET("api/video-news")
     suspend fun getVideoNews(@Query("club") club: String, @Query("limit") limit: Int = 20): List<VideoNewsItem>
 

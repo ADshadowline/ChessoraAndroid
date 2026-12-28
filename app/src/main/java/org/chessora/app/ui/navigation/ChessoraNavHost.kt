@@ -630,6 +630,7 @@ fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int
                 MyGamesListScreen(
                     onIdentify = { navController.navigate(ChessoraDestinations.AUTH_LOGIN) },
                     onAddGame = { navController.navigate(ChessoraDestinations.MY_GAMES_ADD) },
+                    onImportPhoto = { navController.navigate(ChessoraDestinations.MY_GAMES_IMPORT_PHOTO) },
                     onOpenGame = { id -> navController.navigate(ChessoraDestinations.myGameViewer(id)) },
                     // PDF già in PendingChatShare: si sceglie il destinatario e la chat lo invia.
                     onShareToChat = { navController.navigate(ChessoraDestinations.NEW_MESSAGE) },
@@ -649,6 +650,15 @@ fun ChessoraNavHost(pendingConversationId: Int? = null, pendingTournamentId: Int
             }
             composable(ChessoraDestinations.MY_GAMES_ADD) {
                 AddMyGameScreen(onSaved = { navController.popBackStack() })
+            }
+            composable(ChessoraDestinations.MY_GAMES_IMPORT_PHOTO) {
+                org.chessora.app.ui.mygames.ScoresheetImportScreen(
+                    onContinue = { navController.navigate(ChessoraDestinations.MY_GAMES_ADD_FROM_PHOTO) },
+                )
+            }
+            composable(ChessoraDestinations.MY_GAMES_ADD_FROM_PHOTO) {
+                // Salvata la partita si torna all'elenco, saltando la schermata della foto.
+                AddMyGameScreen(fromPhoto = true, onSaved = { navController.popBackStack(ChessoraDestinations.MY_GAMES, inclusive = false) })
             }
             composable(
                 ChessoraDestinations.MY_GAME_VIEWER,

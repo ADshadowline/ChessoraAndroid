@@ -348,6 +348,20 @@ class ChessoraRepository(private val api: ChessoraApi) {
     suspend fun saveMyGame(request: SaveGameRequest): Result<PlayerGame> =
         safeCall { api.saveMyGame(request) }
 
+    /** Foto del formulario già ridotte a JPEG (vedi ui/mygames/ScoresheetImportScreen). */
+    suspend fun startScoresheetReading(jpegPages: List<ByteArray>): Result<String> = safeCall {
+        val parts = jpegPages.mapIndexed { i, bytes ->
+            MultipartBody.Part.createFormData("pages", "pagina${i + 1}.jpg", bytes.toRequestBody("image/jpeg".toMediaType()))
+        }
+        api.startScoresheetReading(parts).readingId
+    }
+
+    suspend fun getScoresheetReading(id: String): Result<org.chessora.app.scoresheet.ScoresheetReadingStatus> =
+        safeCall { api.getScoresheetReading(id) }
+
+    suspend fun rereadScoresheet(id: String, request: org.chessora.app.scoresheet.ScoresheetRereadRequest): Result<Unit> =
+        safeCall { api.rereadScoresheet(id, request); Unit }
+
     suspend fun updateMyGame(id: Int, request: SaveGameRequest): Result<PlayerGame> =
         safeCall { api.updateMyGame(id, request) }
 

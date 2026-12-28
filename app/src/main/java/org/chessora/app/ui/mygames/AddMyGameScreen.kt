@@ -67,27 +67,32 @@ private enum class AddGameMode { PASTE, COMPOSE }
  * compilati, PGN in modalità "Incolla"). */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun AddMyGameScreen(gameId: Int? = null, onSaved: () -> Unit) {
+fun AddMyGameScreen(gameId: Int? = null, fromPhoto: Boolean = false, onSaved: () -> Unit) {
     val viewModel = chessoraViewModel { app -> AddMyGameViewModel(app.repository, app.clubPreferences) }
     val saveState by viewModel.saveState.collectAsState()
     val existing = remember(gameId) { gameId?.let { MyGameCache.get(it) } }
+    // Partita letta dalla foto del formulario (ScoresheetImportScreen): campi e PGN già compilati.
+    val imported = remember(fromPhoto) { if (fromPhoto && gameId == null) ScoresheetDraft.pending else null }
 
-    var opponentName by remember { mutableStateOf(existing?.opponentName ?: "") }
-    var opponentColor by remember { mutableStateOf(existing?.opponentColor ?: OpponentColor.BLACK) }
-    var roundText by remember { mutableStateOf(existing?.round?.toString() ?: "") }
-    var tournamentName by remember { mutableStateOf(existing?.tournamentName ?: "") }
+    var opponentName by remember { mutableStateOf(existing?.opponentName ?: imported?.opponentName ?: "") }
+    var opponentColor by remember { mutableStateOf(existing?.opponentColor ?: imported?.opponentColor ?: OpponentColor.BLACK) }
+    var roundText by remember { mutableStateOf(existing?.round?.toString() ?: imported?.round ?: "") }
+    var tournamentName by remember { mutableStateOf(existing?.tournamentName ?: imported?.tournament ?: "") }
     var datePlayed by remember {
-        mutableStateOf(existing?.datePlayed?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now())
+        mutableStateOf(existing?.datePlayed?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: imported?.date ?: LocalDate.now())
     }
     var showDatePicker by remember { mutableStateOf(false) }
     var cadenza by remember { mutableStateOf(existing?.let { Cadenza.fromTipologiaTempo(it.tipologiaTempo) } ?: Cadenza.STANDARD) }
     var timeControl by remember { mutableStateOf(existing?.timeControl ?: "") }
     var mode by remember { mutableStateOf(AddGameMode.PASTE) }
-    var pgnText by remember { mutableStateOf(existing?.pgn ?: "") }
+    var pgnText by remember { mutableStateOf(existing?.pgn ?: imported?.pgn ?: "") }
     val gameState = rememberInteractiveGameState()
 
     LaunchedEffect(saveState) {
-        if (saveState is SaveGameUiState.Saved) onSaved()
+        if (saveState is SaveGameUiState.Saved) {
+            if (imported != null) ScoresheetDraft.pending = null
+            onSaved()
+        }
     }
 
     val pgnValidation = remember(pgnText) { if (pgnText.isBlank()) null else ChessPositions.validateStrict(pgnText) }
@@ -98,6 +103,16 @@ fun AddMyGameScreen(gameId: Int? = null, onSaved: () -> Unit) {
     val canSave = opponentName.isNotBlank() && pgnToSave != null && saveState !is SaveGameUiState.Saving
 
     Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        if (imported != null) {
+            Text(
+                "Partita importata dalla foto del formulario" +
+                    (if (imported.toCheck > 0) ": ${imported.toCheck} mosse da controllare. " else ". ") +
+                    "Verifica avversario, colore e dati, poi salva.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+        }
         OutlinedTextField(
             value = opponentName,
             onValueChange = { opponentName = it },

@@ -111,6 +111,8 @@ object ChessoraDestinations {
      * (quella resta solo Elo storico + Scacchi Online Lichess/Chess.com). */
     const val MY_GAMES = "my-games"
     const val MY_GAMES_ADD = "my-games/add"
+    const val MY_GAMES_IMPORT_PHOTO = "my-games/import-photo"
+    const val MY_GAMES_ADD_FROM_PHOTO = "my-games/add-from-photo"
     const val MY_GAME_VIEWER = "my-games/view/{id}"
     const val MY_GAME_EDIT = "my-games/edit/{id}"
     /** Orologio da scacchi a due lati per giocare dal vivo - vedi ui/chessclock/. */
