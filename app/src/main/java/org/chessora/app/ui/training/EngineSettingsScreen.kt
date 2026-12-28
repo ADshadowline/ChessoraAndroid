@@ -205,6 +205,9 @@ fun EngineSettingsScreen() {
         CheckRow("Rapid, classiche e per corrispondenza", s.includeRapid) { update(s.copy(includeRapid = it)) }
         CheckRow("Partite dal vivo (\"Le mie partite\", se è indicato il colore)", s.includeOtb) { update(s.copy(includeOtb = it)) }
 
+        HorizontalDivider()
+        org.chessora.app.ui.analysis.VoiceSettingsCard()
+
         Text(
             "Android decide il momento esatto in cui avviare i lavori in background per risparmiare batteria: le fasce orarie sono rispettate, ma l'analisi può partire con qualche minuto di ritardo. Motore Stockfish 17.1 (software libero, GPL v3).",
             style = MaterialTheme.typography.labelSmall,

@@ -167,6 +167,9 @@ fun SettingsScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
+        // Voce del commento alle partite analizzate (maschile/femminile, espressività…).
+        org.chessora.app.ui.analysis.VoiceSettingsCard(modifier = Modifier.padding(top = 20.dp))
+
         if (identifiedPlayerName != null) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp),

@@ -70,6 +70,11 @@ import androidx.lifecycle.viewModelScope
 import com.github.bhlangonijr.chesslib.Board
 import com.github.bhlangonijr.chesslib.move.MoveList
 import kotlin.math.exp
+import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -99,8 +104,15 @@ data class AnalysisSettings(
     /** Commento a voce delle mosse (analisi della partita) e tipo di voce. */
     val voiceOn: Boolean = true,
     val voiceMale: Boolean = false,
+    /** Lettura con enfasi (tono e ritmo diversi frase per frase, esclamazioni). */
+    val voiceExpressive: Boolean = true,
+    /** Velocità di lettura in percentuale (100 = normale). */
+    val voiceRate: Int = 105,
+    /** Voci online di Google, più naturali, quando c'è connessione. */
+    val voiceOnline: Boolean = true,
 ) {
     companion object {
+        val VOICE_RATES = listOf(85, 95, 105, 115, 130)
         val HASH_OPTIONS = listOf(16, 32, 64, 128, 256)
         fun maxThreads() = Runtime.getRuntime().availableProcessors().coerceIn(1, 8)
         fun defaultThreads() = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
@@ -119,6 +131,9 @@ data class AnalysisSettings(
                 hashMb = p.getInt("hashMb", d.hashMb),
                 voiceOn = p.getBoolean("voiceOn", d.voiceOn),
                 voiceMale = p.getBoolean("voiceMale", d.voiceMale),
+                voiceExpressive = p.getBoolean("voiceExpressive", d.voiceExpressive),
+                voiceRate = p.getInt("voiceRate", d.voiceRate),
+                voiceOnline = p.getBoolean("voiceOnline", d.voiceOnline),
             )
         }
 
@@ -127,7 +142,17 @@ data class AnalysisSettings(
                 .putString("mode", s.mode.name).putBoolean("byDepth", s.byDepth).putInt("depth", s.depth)
                 .putInt("seconds", s.seconds).putInt("lines", s.lines).putInt("threads", s.threads)
                 .putInt("hashMb", s.hashMb)
-                .putBoolean("voiceOn", s.voiceOn).putBoolean("voiceMale", s.voiceMale).apply()
+                .putBoolean("voiceOn", s.voiceOn).putBoolean("voiceMale", s.voiceMale)
+                .putBoolean("voiceExpressive", s.voiceExpressive).putInt("voiceRate", s.voiceRate)
+                .putBoolean("voiceOnline", s.voiceOnline).apply()
+        }
+
+        /** Applica le impostazioni della voce lette da [s]. */
+        fun applyVoice(v: MoveVoice, s: AnalysisSettings) {
+            v.male = s.voiceMale
+            v.online = s.voiceOnline
+            v.expressive = s.voiceExpressive
+            v.rate = s.voiceRate / 100f
         }
     }
 }
@@ -243,12 +268,28 @@ class ComputerAnalysisViewModel(private val app: ChessoraApplication) : ViewMode
     /** Sintesi vocale, creata solo al primo commento da leggere. */
     private var voice: MoveVoice? = null
 
-    fun speak(text: String) {
-        val s = _settings.value
+    /** Analisi della partita mostrata: salvata (caricata all'apertura) o appena terminata. */
+    private val _loaded = MutableStateFlow<LoadedAnalysis?>(null)
+    val loaded: StateFlow<LoadedAnalysis?> = _loaded
+    /** true = i risultati mostrati vengono da un'analisi salvata: niente riassunto letto
+     * all'apertura della partita. */
+    private val _fromSaved = MutableStateFlow(false)
+    val fromSaved: StateFlow<Boolean> = _fromSaved
+    private var lookedUp: String? = null
+
+    fun speak(text: String, mood: VoiceMood = VoiceMood.CALM, interjection: String? = null) {
+        // Le impostazioni della voce si possono cambiare anche da Impostazioni: si rileggono.
+        val s = AnalysisSettings.load(app).let { p ->
+            _settings.value.copy(
+                voiceOn = p.voiceOn, voiceMale = p.voiceMale, voiceExpressive = p.voiceExpressive,
+                voiceRate = p.voiceRate, voiceOnline = p.voiceOnline,
+            )
+        }
+        _settings.value = s
         if (!s.voiceOn) return
         val v = voice ?: MoveVoice(app).also { voice = it }
-        v.male = s.voiceMale
-        v.speak(text)
+        AnalysisSettings.applyVoice(v, s)
+        v.speak(text, mood, interjection)
     }
 
     fun stopVoice() {
@@ -259,13 +300,46 @@ class ComputerAnalysisViewModel(private val app: ChessoraApplication) : ViewMode
     fun setVoice(on: Boolean, male: Boolean = _settings.value.voiceMale) {
         val s = _settings.value.copy(voiceOn = on, voiceMale = male)
         _settings.value = s
-        AnalysisSettings.save(app, s)
+        AnalysisSettings.save(app, AnalysisSettings.load(app).copy(voiceOn = on, voiceMale = male))
         if (!on) stopVoice()
+    }
+
+    /**
+     * Apertura della partita: se è già stata analizzata (a mano qui, o dall'analisi automatica
+     * in background) si mostrano subito quei risultati, senza rifare l'analisi.
+     */
+    fun loadSaved(positions: List<String>, sanMoves: List<String>) {
+        val fp = SavedAnalysisStore.fingerprint(positions)
+        if (lookedUp == fp) return
+        lookedUp = fp
+        viewModelScope.launch {
+            val found = runCatching { SavedAnalysisStore.find(app, positions, sanMoves) }.getOrNull() ?: return@launch
+            if (_active.value != null || job?.isActive == true) {
+                // Pannello già aperto su un'altra analisi: la si ricorda solo per il confronto.
+                if (_loaded.value == null) _loaded.value = found
+                return@launch
+            }
+            _loaded.value = found
+            showLoaded()
+        }
+    }
+
+    /** Mostra l'analisi salvata (dopo aver chiuso il pannello). */
+    fun showLoaded() {
+        val l = _loaded.value ?: return
+        job?.cancel()
+        _gameEvals.value = l.evals
+        _gameBest.value = l.best
+        _gameSecond.value = l.second
+        _fromSaved.value = true
+        _active.value = AnalysisMode.GAME
+        _status.value = AnalysisStatus.Done
     }
 
     fun start(settings: AnalysisSettings, positions: List<String>, index: Int) {
         AnalysisSettings.save(app, settings)
         _settings.value = settings
+        _fromSaved.value = false
         _active.value = settings.mode
         job?.cancel()
         job = viewModelScope.launch {
@@ -344,16 +418,49 @@ class ComputerAnalysisViewModel(private val app: ChessoraApplication) : ViewMode
         _gameEvals.value = evals.toList()
         _gameBest.value = best.toList()
         _gameSecond.value = second.toList()
+        val depths = mutableListOf<Int>()
+        val started = System.currentTimeMillis()
         positions.forEachIndexed { i, fen ->
             // 2 linee: la seconda serve a riconoscere le mosse "Grande" (unica mossa buona).
             val result = engine.analyse(fen, if (s.byDepth) s.depth else null, if (s.byDepth) null else s.seconds * 1000, 2)
             evals[i] = result.lines.firstOrNull()?.toWhiteEval(fen) ?: terminalEval(fen)
             second[i] = result.lines.getOrNull(1)?.toWhiteEval(fen)
             best[i] = result.bestMove
+            result.lines.firstOrNull()?.depth?.let { depths += it }
             _gameEvals.value = evals.toList()
             _gameBest.value = best.toList()
             _gameSecond.value = second.toList()
         }
+        val elapsed = System.currentTimeMillis() - started
+        val avgDepth = if (depths.isEmpty()) s.depth.toDouble() else depths.average()
+        val msPer = elapsed.toDouble() / positions.size.coerceAtLeast(1)
+        if (depths.size >= 4) AnalysisQuality.saveSpeed(app, AnalysisQuality.Speed(avgDepth, msPer, s.threads))
+        val saved = SavedAnalysis(
+            fingerprint = SavedAnalysisStore.fingerprint(positions),
+            analyzedAt = System.currentTimeMillis(),
+            byDepth = s.byDepth, depth = s.depth, seconds = s.seconds, threads = s.threads, hashMb = s.hashMb,
+            lines = 2,
+            avgDepth = avgDepth,
+            msPerPosition = msPer,
+            evalCp = evals.map { e -> e?.takeIf { it.mate == null }?.pawns?.let { (it * 100).roundToInt() } },
+            evalMate = evals.map { it?.mate },
+            best = best.toList(),
+            secondCp = second.map { e -> e?.takeIf { it.mate == null }?.pawns?.let { (it * 100).roundToInt() } },
+            secondMate = second.map { it?.mate },
+        )
+        SavedAnalysisStore.save(app, saved)
+        _loaded.value = LoadedAnalysis(
+            manual = true,
+            analyzedAt = saved.analyzedAt,
+            avgDepth = avgDepth,
+            lines = 2,
+            params = (if (s.byDepth) "profondità ${s.depth}" else "${s.seconds} s per posizione") +
+                ", ${s.threads} processor${if (s.threads == 1) "e" else "i"}, hash ${s.hashMb} MB",
+            threads = s.threads,
+            evals = evals.toList(),
+            best = best.toList(),
+            second = second.toList(),
+        )
         _status.value = AnalysisStatus.Done
     }
 
@@ -445,18 +552,25 @@ fun ComputerAnalysisSection(
     val settings by vm.settings.collectAsState()
     val status by vm.status.collectAsState()
     val active by vm.active.collectAsState()
-    var showDialog by remember { mutableStateOf(false) }
+    val loaded by vm.loaded.collectAsState()
+    /** Parametri con cui aprire il dialogo (null = dialogo chiuso). */
+    var dialogInitial by remember { mutableStateOf<AnalysisSettings?>(null) }
 
+    LaunchedEffect(positions) {
+        if (positions.size >= 2) vm.loadSaved(positions, sanMoves)
+    }
     LaunchedEffect(moveIndex, active) {
         positions.getOrNull(moveIndex)?.let { vm.onPositionChanged(it) }
     }
 
-    if (showDialog) {
+    dialogInitial?.let { initial ->
         AnalysisSettingsDialog(
-            initial = settings,
-            onDismiss = { showDialog = false },
+            initial = initial,
+            existing = loaded,
+            positionsCount = positions.size,
+            onDismiss = { dialogInitial = null },
             onStart = {
-                showDialog = false
+                dialogInitial = null
                 vm.start(it, positions, moveIndex)
             },
         )
@@ -464,9 +578,14 @@ fun ComputerAnalysisSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         if (active == null) {
-            OutlinedButton(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
+            loaded?.let { l ->
+                OutlinedButton(onClick = { vm.showLoaded() }, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                    Text("Mostra l'analisi salvata · qualità ${l.score}/100")
+                }
+            }
+            OutlinedButton(onClick = { dialogInitial = settings }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Memory, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text("Analisi computer")
+                Text(if (loaded != null) "Nuova analisi computer" else "Analisi computer")
             }
             return@Column
         }
@@ -482,7 +601,7 @@ fun ComputerAnalysisSection(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = { showDialog = true }) { Text("Parametri") }
+                    TextButton(onClick = { dialogInitial = settings }) { Text("Parametri") }
                     if (status is AnalysisStatus.Running || status is AnalysisStatus.Starting || status is AnalysisStatus.Downloading) {
                         IconButton(onClick = { vm.stop() }) { Icon(Icons.Default.Stop, contentDescription = "Ferma") }
                     }
@@ -508,6 +627,16 @@ fun ComputerAnalysisSection(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     ) { Text("Commenta tutta la partita (anche a voce)") }
                 } else {
+                    val l = loaded
+                    if (status is AnalysisStatus.Done && l != null) {
+                        AnalysisQualityBanner(l) { better ->
+                            dialogInitial = settings.copy(mode = AnalysisMode.GAME).let { s ->
+                                if (better == null) s
+                                else if (s.byDepth) s.copy(depth = better.depth.coerceAtMost(30))
+                                else s.copy(seconds = better.seconds.coerceIn(1, 15))
+                            }
+                        }
+                    }
                     GameSummary(vm, positions, sanMoves, moveIndex, onJumpTo)
                 }
             }
@@ -615,16 +744,27 @@ private fun GameSummary(
 @Composable
 private fun MoveCommentary(vm: ComputerAnalysisViewModel, explanations: GameExplanations?, moveIndex: Int, complete: Boolean) {
     val settings by vm.settings.collectAsState()
+    val fromSaved by vm.fromSaved.collectAsState()
     val ex = explanations ?: return
     val move = ex.moves[moveIndex]
-    var spokenIndex by remember { mutableStateOf<Int?>(null) }
+    // Analisi salvata: nessuna lettura finché non ci si sposta su un'altra mossa.
+    var spokenIndex by remember { mutableStateOf<Int?>(if (fromSaved) moveIndex else null) }
 
     fun textFor(index: Int): String? = if (index == 0) ex.summarySpoken.takeIf { complete } else ex.moves[index]?.spoken
 
-    // Fine analisi: riassunto della partita.
+    fun speakIndex(index: Int) {
+        if (index == 0) {
+            if (complete) vm.speak(ex.summarySpoken, VoiceMood.CALM, ex.summaryInterjection) else vm.stopVoice()
+        } else {
+            val m = ex.moves[index]
+            if (m != null) vm.speak(m.spoken, VoiceMood.of(m.judgement), m.interjection) else vm.stopVoice()
+        }
+    }
+
+    // Fine analisi: riassunto della partita (non per le analisi salvate, già sentite).
     LaunchedEffect(complete) {
         if (!complete) return@LaunchedEffect
-        if (settings.voiceOn) vm.speak(ex.summarySpoken)
+        if (settings.voiceOn && !fromSaved) vm.speak(ex.summarySpoken, VoiceMood.CALM, ex.summaryInterjection)
         spokenIndex = moveIndex
     }
     // Spostandosi tra le mosse: commento di quella su cui ci si ferma (breve attesa per non
@@ -637,8 +777,7 @@ private fun MoveCommentary(vm: ComputerAnalysisViewModel, explanations: GameExpl
         if (spokenIndex == moveIndex) return@LaunchedEffect
         kotlinx.coroutines.delay(450)
         spokenIndex = moveIndex
-        val text = textFor(moveIndex)
-        if (text != null) vm.speak(text) else vm.stopVoice()
+        speakIndex(moveIndex)
     }
     DisposableEffect(Unit) { onDispose { vm.stopVoice() } }
 
@@ -657,10 +796,10 @@ private fun MoveCommentary(vm: ComputerAnalysisViewModel, explanations: GameExpl
                 if (settings.voiceOn) {
                     TextButton(onClick = {
                         vm.setVoice(true, male = !settings.voiceMale)
-                        textFor(moveIndex)?.let { vm.speak(it) }
+                        speakIndex(moveIndex)
                     }) { Text(if (settings.voiceMale) "Voce ♂" else "Voce ♀") }
                 }
-                IconButton(onClick = { textFor(moveIndex)?.let { vm.setVoice(true); vm.speak(it) } }) {
+                IconButton(onClick = { if (textFor(moveIndex) != null) { vm.setVoice(true); speakIndex(moveIndex) } }) {
                     Icon(Icons.Default.Replay, contentDescription = "Riascolta")
                 }
                 IconButton(onClick = { vm.setVoice(!settings.voiceOn) }) {
@@ -811,9 +950,133 @@ private fun EvalGraph(evals: List<WhiteEval?>, moveIndex: Int, onJumpTo: (Int) -
     }
 }
 
+/* ------------------------------------------------------------------ qualità dell'analisi */
+
+private fun qualityColor(score: Int) = when {
+    score >= 85 -> Color(0xFF749BBF)
+    score >= 75 -> Color(0xFF81B64C)
+    score >= 62 -> Color(0xFF96BC4B)
+    score >= 45 -> Color(0xFFF7C631)
+    else -> Color(0xFFFFA459)
+}
+
+/** Barra 0..100 della qualità, con il segno della qualità attuale ([reference]) se c'è. */
+@Composable
+private fun QualityMeter(score: Int, reference: Int? = null, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp))) {
+        drawRect(Color(0x33888888))
+        drawRect(qualityColor(score), size = size.copy(width = size.width * score / 100f))
+        // Soglie dei livelli.
+        AnalysisQuality.LEVELS.drop(1).forEach {
+            val x = size.width * it.min / 100f
+            drawLine(Color(0x66000000), Offset(x, 0f), Offset(x, size.height), strokeWidth = 2f)
+        }
+        reference?.let {
+            val x = size.width * it / 100f
+            drawLine(Color.White, Offset(x, 0f), Offset(x, size.height), strokeWidth = 5f)
+        }
+    }
+}
+
+/**
+ * Riquadro sopra i risultati della partita: da dove viene l'analisi, con che parametri, la sua
+ * qualità e quanto bisogna aumentare i parametri per farne una migliore.
+ * [onRedo] riceve il consiglio (null = rifai con i parametri attuali).
+ */
+@Composable
+private fun AnalysisQualityBanner(l: LoadedAnalysis, onRedo: (AnalysisQuality.Advice?) -> Unit) {
+    val context = LocalContext.current
+    val score = l.score
+    val level = AnalysisQuality.level(score)
+    val advice = remember(l) { AnalysisQuality.advice(context, score, l.avgDepth, l.threads) }
+    val date = remember(l.analyzedAt) { SimpleDateFormat("d MMM yyyy HH:mm", Locale.ITALIAN).format(Date(l.analyzedAt)) }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surface).padding(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (l.manual) "Analisi del $date" else "Analisi automatica del $date",
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Text("$score/100", fontWeight = FontWeight.Bold, color = qualityColor(score))
+        }
+        Text(
+            "Qualità: ${level.label} · profondità media ${"%.1f".format(l.avgDepth).replace('.', ',')}",
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 2.dp, bottom = 4.dp),
+        )
+        QualityMeter(score)
+        Text(l.params + if (l.lines < 2) " · una linea per posizione (niente mosse \"Grande\")" else "", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+        if (advice != null) {
+            Text(
+                "Per un'analisi migliore (${advice.targetScore}/100, ${AnalysisQuality.level(advice.targetScore).label}): " +
+                    "profondità ${advice.depth} oppure circa ${advice.seconds} s per posizione con ${l.threads} processori. " +
+                    "Richiede circa ${"%.1f".format(advice.slowdown).replace('.', ',')} volte il tempo.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        } else {
+            Text("È già un'analisi al massimo della profondità disponibile.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+            if (advice != null) TextButton(onClick = { onRedo(advice) }) { Text("Rifai più precisa") }
+            TextButton(onClick = { onRedo(null) }) { Text("Rifai l'analisi") }
+        }
+    }
+}
+
+/** Qualità prevista con i parametri del dialogo, confrontata con l'analisi già presente. */
+@Composable
+private fun ExpectedQuality(s: AnalysisSettings, existing: LoadedAnalysis?, positionsCount: Int) {
+    val context = LocalContext.current
+    val depth = AnalysisQuality.expectedDepth(context, s)
+    val score = AnalysisQuality.score(depth, 2)
+    val ms = AnalysisQuality.expectedMsPerPosition(context, s) * positionsCount.coerceAtLeast(1)
+    Column(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Qualità prevista", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("$score/100 · ${AnalysisQuality.level(score).label}", fontWeight = FontWeight.Bold, color = qualityColor(score))
+        }
+        QualityMeter(score, existing?.score)
+        Text(
+            (if (s.byDepth) "Profondità ${s.depth}" else "Profondità stimata circa ${depth.roundToInt()}") +
+                " · durata ${AnalysisQuality.durationText(ms)} per $positionsCount posizioni",
+            style = MaterialTheme.typography.labelSmall,
+        )
+        if (existing != null) {
+            val diff = score - existing.score
+            val need = AnalysisQuality.advice(context, existing.score, existing.avgDepth, s.threads)
+            Text(
+                when {
+                    diff >= 3 -> "Migliore di quella salvata (${existing.score}/100, la tacca bianca): +$diff punti."
+                    diff > 0 -> "Appena migliore di quella salvata (${existing.score}/100): +$diff, quasi nessuna differenza."
+                    need != null -> "Non migliore di quella salvata (${existing.score}/100). Per migliorarla serve almeno " +
+                        (if (s.byDepth) "profondità ${need.depth}" else "circa ${need.seconds} s per posizione") + "."
+                    else -> "Quella salvata (${existing.score}/100) è già al massimo."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (diff >= 3) Color(0xFF81B64C) else MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AnalysisSettingsDialog(initial: AnalysisSettings, onDismiss: () -> Unit, onStart: (AnalysisSettings) -> Unit) {
+private fun AnalysisSettingsDialog(
+    initial: AnalysisSettings,
+    existing: LoadedAnalysis?,
+    positionsCount: Int,
+    onDismiss: () -> Unit,
+    onStart: (AnalysisSettings) -> Unit,
+) {
     var s by remember { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -851,6 +1114,7 @@ private fun AnalysisSettingsDialog(initial: AnalysisSettings, onDismiss: () -> U
                     }
                 }
                 if (s.mode == AnalysisMode.GAME) {
+                    ExpectedQuality(s, existing, positionsCount)
                     SettingLabel("Commento a voce")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(s.voiceOn, { s = s.copy(voiceOn = true) }, { Text("Attivo") })

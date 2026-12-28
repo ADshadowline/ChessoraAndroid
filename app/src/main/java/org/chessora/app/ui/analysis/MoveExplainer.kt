@@ -23,6 +23,8 @@ data class MoveExplanation(
     val headline: String,
     val details: List<String>,
     val spoken: String,
+    /** Esclamazione da dire prima del commento ("Oh no!", "Bellissima!"), solo a voce. */
+    val interjection: String? = null,
 )
 
 /** Commenti di tutte le mosse (per semimossa) e riassunto della partita. */
@@ -30,6 +32,7 @@ data class GameExplanations(
     val moves: Map<Int, MoveExplanation>,
     val summary: List<String>,
     val summarySpoken: String,
+    val summaryInterjection: String? = null,
 )
 
 internal enum class PieceKind(val def: String, val indef: String, val female: Boolean, val value: Int) {
@@ -504,6 +507,7 @@ fun explainGame(
             move("reply", rf?.san)
         }
         val speech = Speech()
+        val interjection = interjectionPool(j.judgement)?.let { picker.pick(it, slots, ply) }?.takeIf { it.isNotBlank() }
         speech.add(picker.pick(headlinePool(j.judgement), slots, ply), slots)
 
         if (j.judgement.negative) {
@@ -568,7 +572,7 @@ fun explainGame(
                 j.judgement == MoveJudgement.INACCURACY -> speech.add(picker.pick(P.E_SMALL, e, ply), e)
                 else -> speech.add(picker.pick(P.E_PCT, e, ply), e)
             }
-            out[ply] = build(j, speech, headlineCount)
+            out[ply] = build(j, speech, headlineCount, interjection)
         } else {
             val recapture = prev?.captured != null && prev.to == pf.to
             val forced = mateAfter?.takeIf { it > 0 }
@@ -588,20 +592,32 @@ fun explainGame(
                 }
                 speech.add(picker.pick(P.E_GAIN, e, ply), e)
             }
-            out[ply] = build(j, speech, 1)
+            out[ply] = build(j, speech, 1, interjection)
         }
     }
 
     val (summary, summarySpoken) = summarize(picker, positions, evals, judged)
-    return GameExplanations(out, summary, summarySpoken)
+    val summaryInterjection = picker.pick(P.I_SUMMARY, Slots(), positions.size)
+    return GameExplanations(out, summary, summarySpoken, summaryInterjection)
 }
 
-private fun build(j: JudgedMove, speech: Speech, headlineCount: Int) = MoveExplanation(
+private fun interjectionPool(j: MoveJudgement) = when (j) {
+    MoveJudgement.BLUNDER -> P.I_BLUNDER
+    MoveJudgement.MISTAKE -> P.I_MISTAKE
+    MoveJudgement.INACCURACY -> P.I_INACCURACY
+    MoveJudgement.MISS -> P.I_MISS
+    MoveJudgement.GREAT -> P.I_GREAT
+    MoveJudgement.BEST -> P.I_BEST
+    MoveJudgement.EXCELLENT, MoveJudgement.GOOD -> null
+}
+
+private fun build(j: JudgedMove, speech: Speech, headlineCount: Int, interjection: String?) = MoveExplanation(
     ply = j.ply,
     judgement = j.judgement,
     headline = speech.text.take(headlineCount).joinToString(" "),
     details = speech.text.drop(headlineCount),
     spoken = speech.voice.joinToString(" "),
+    interjection = interjection,
 )
 
 private fun summarize(

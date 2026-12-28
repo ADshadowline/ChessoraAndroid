@@ -13,6 +13,13 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.71.0", "dicembre 2026", listOf(
+        "Le partite già analizzate (a mano o dall'analisi automatica) si aprono con l'analisi già pronta, senza rifarla; si può sempre rifare con \"Rifai l'analisi\".",
+        "Indice di qualità dell'analisi da 0 a 100 (Rapida, Base, Buona, Approfondita, Eccellente) con il consiglio su quanto aumentare profondità o tempo per farne una migliore e quanto durerà.",
+        "Nei parametri dell'analisi compare la qualità prevista, confrontata con quella dell'analisi già salvata.",
+        "Voce del commento più espressiva: esclamazioni, tono acceso sugli errori e sulle belle mosse, pause tra le frasi, voci online più naturali.",
+        "In Impostazioni (e in Motore e analisi) si sceglie la voce femminile o maschile, la velocità e la lettura espressiva, con il pulsante \"Prova la voce\".",
+    )),
     AppRelease("1.70.2", "dicembre 2026", listOf(
         "L'icona Video della Home usa sempre la grafica con la scacchiera.",
     )),

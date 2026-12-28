@@ -19,6 +19,37 @@ package org.chessora.app.ui.analysis
  */
 internal object MovePhrases {
 
+    /* ------------------------------------------------------------ esclamazioni (solo a voce) */
+    // Dette prima del commento, con un tono più acceso. Le voci vuote fanno sì che non ci
+    // siano sempre: un'esclamazione a ogni mossa stancherebbe.
+
+    val I_BLUNDER = listOf(
+        "Ahi ahi ahi!", "Oh no!", "Accidenti!", "Ahia!", "Che disastro!", "Ops!", "Mamma mia!",
+        "Attenzione!", "Ecco il patatrac!", "Oh, che peccato!", "Ahi!", "Questa fa male!",
+        "Caspita, no!", "Uh, che svista!", "",
+    )
+    val I_MISTAKE = listOf(
+        "Ahi!", "Ops!", "Mmh, no.", "Peccato!", "Attenzione!", "Eh, no.", "Uhm…", "Così no!", "", "", "",
+    )
+    val I_INACCURACY = listOf(
+        "Mmh.", "Uhm…", "Si poteva fare meglio.", "Quasi.", "Non proprio.", "", "", "", "", "",
+    )
+    val I_MISS = listOf(
+        "Che occasione persa!", "Peccato!", "Ahi, sfumata!", "Era lì, a portata di mano!",
+        "Oh, che spreco!", "Accidenti, era vinta!", "Che peccato!", "",
+    )
+    val I_GREAT = listOf(
+        "Wow!", "Bellissima!", "Spettacolare!", "Applausi!", "Che mossa!", "Bravo!", "Magnifica!",
+        "Da maestro!", "Fantastico!", "Chapeau!",
+    )
+    val I_BEST = listOf(
+        "Perfetto!", "Esatto!", "Ottimo!", "Benissimo!", "Proprio così!", "Bene!", "", "", "", "",
+    )
+    val I_SUMMARY = listOf(
+        "Bene, vediamo com'è andata!", "Ecco il resoconto della partita!", "Allora, tiriamo le somme!",
+        "Partita analizzata, ecco il verdetto!", "Vediamo insieme com'è andata!",
+    )
+
     /* ------------------------------------------------------------ apertura del commento */
 
     val H_BLUNDER = listOf(
