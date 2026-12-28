@@ -46,6 +46,9 @@ import org.chessora.app.engine.StockfishEngine
 import org.chessora.app.training.Exercise
 import org.chessora.app.training.GameAnalyzer
 import org.chessora.app.training.PHASE_LABELS
+import org.chessora.app.training.ExerciseLevel
+import org.chessora.app.training.combinations
+import org.chessora.app.training.level
 import org.chessora.app.training.TrainingStore
 import org.chessora.app.ui.analysis.MoveJudgement
 import org.chessora.app.ui.analysis.toWhiteEval
@@ -71,6 +74,8 @@ data class QuizUi(
     val finished: Boolean = false,
     /** null = tutte le fasi. */
     val phaseFilter: String? = null,
+    /** null = tutte le difficoltà. */
+    val levelFilter: ExerciseLevel? = null,
     /** true = nessun esercizio in scadenza: si ripassano comunque i meno consolidati. */
     val reviewMode: Boolean = false,
     /** Ultimo riscontro negativo, resta visibile mentre si riprova. */
@@ -85,16 +90,19 @@ class QuizViewModel(private val app: ChessoraApplication) : ViewModel() {
     private val _ui = MutableStateFlow(QuizUi())
     val ui: StateFlow<QuizUi> = _ui
 
-    init { start(null) }
+    init { start(null, null) }
 
-    fun start(phaseFilter: String?) {
+    fun start(phaseFilter: String?, levelFilter: ExerciseLevel? = _ui.value.levelFilter) {
         viewModelScope.launch {
-            _ui.value = QuizUi(loading = true, phaseFilter = phaseFilter)
+            _ui.value = QuizUi(loading = true, phaseFilter = phaseFilter, levelFilter = levelFilter)
             val data = TrainingStore.load(app)
-            val pool = data.exercises.filter { phaseFilter == null || it.phase == phaseFilter }
+            // Solo le combinazioni (niente semplici prese di pezzi in presa), per difficoltà.
+            val pool = data.exercises.combinations()
+                .filter { phaseFilter == null || it.phase == phaseFilter }
+                .filter { levelFilter == null || it.level() == levelFilter }
             val due = pool.filter { it.dueAt <= System.currentTimeMillis() }.sortedWith(compareBy<Exercise> { it.box }.thenBy { it.dueAt })
             val list = if (due.isNotEmpty()) due.take(SESSION_SIZE) else pool.sortedWith(compareBy<Exercise> { it.box }.thenBy { it.lastSeenAt ?: 0 }).take(SESSION_SIZE)
-            _ui.value = QuizUi(loading = false, exercises = list, phaseFilter = phaseFilter, reviewMode = due.isEmpty() && list.isNotEmpty())
+            _ui.value = QuizUi(loading = false, exercises = list, phaseFilter = phaseFilter, levelFilter = levelFilter, reviewMode = due.isEmpty() && list.isNotEmpty())
         }
     }
 
@@ -202,6 +210,15 @@ fun QuizScreen(onBack: () -> Unit) {
                 FilterChip(ui.phaseFilter == key, { vm.start(key) }, { Text(label) })
             }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(ui.levelFilter == null, { vm.start(ui.phaseFilter, null) }, { Text("Ogni livello") })
+            ExerciseLevel.entries.forEach { l ->
+                FilterChip(ui.levelFilter == l, { vm.start(ui.phaseFilter, l) }, { Text(l.label) })
+            }
+        }
+        ui.levelFilter?.let {
+            Text("${it.label}: combinazioni adatte a ${it.who}.", style = MaterialTheme.typography.bodySmall)
+        }
         val e = ui.current
         when {
             ui.loading -> Box { CircularProgressIndicator() }
@@ -279,7 +296,8 @@ private fun ExerciseView(vm: QuizViewModel, ui: QuizUi, e: Exercise) {
         style = MaterialTheme.typography.labelMedium,
     )
     Text(
-        "Contro ${e.opponent} · ${dateFormat.format(Date(e.playedAt))} · ${PHASE_LABELS[e.phase] ?: ""}",
+        "Contro ${e.opponent} · ${dateFormat.format(Date(e.playedAt))} · ${PHASE_LABELS[e.phase] ?: ""}" +
+            (e.level()?.let { " · ${it.label}" } ?: ""),
         style = MaterialTheme.typography.bodySmall,
     )
     Text(

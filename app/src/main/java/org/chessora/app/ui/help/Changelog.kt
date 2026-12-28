@@ -13,6 +13,10 @@ data class AppRelease(val version: String, val date: String, val changes: List<S
  * build.gradle.kts.
  */
 val APP_CHANGELOG: List<AppRelease> = listOf(
+    AppRelease("1.72.0", "dicembre 2026", listOf(
+        "Gli esercizi \"Trova la mossa migliore\" ora sono solo vere combinazioni: niente più esercizi in cui basta prendere un pezzo lasciato in presa (sviste) o senza un guadagno da trovare.",
+        "Ogni esercizio ha una difficoltà: Facile (categorie nazionali), Normale (candidato maestro e maestro), Difficile (maestro FIDE, maestro internazionale, grande maestro), con il filtro per allenarsi al proprio livello.",
+    )),
     AppRelease("1.71.1", "dicembre 2026", listOf(
         "Nuovo pulsante con la lampadina accanto alle frecce e a \"ruota scacchiera\": dopo l'analisi della partita si accende quando c'era una mossa migliore di quella giocata e spiega perché (anche a voce).",
     )),

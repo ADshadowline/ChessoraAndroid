@@ -76,6 +76,9 @@ data class Exercise(
     val attempts: Int = 0,
     val solved: Int = 0,
     val lastSeenAt: Long? = null,
+    /** Nome di ExerciseLevel (EASY, MEDIUM, HARD); "NONE" = non è una combinazione (presa
+     * semplice o nessun guadagno: non si propone); null = non ancora classificato. */
+    val difficulty: String? = null,
 )
 
 @Serializable
@@ -95,7 +98,8 @@ data class TrainingData(
     val dirtyGames: List<String> = emptyList(),
     val dirtyExercises: List<String> = emptyList(),
 ) {
-    fun dueExercises(now: Long = System.currentTimeMillis()) = exercises.filter { it.dueAt <= now }
+    /** Esercizi da proporre (solo le combinazioni) da ripassare oggi. */
+    fun dueExercises(now: Long = System.currentTimeMillis()) = exercises.combinations().filter { it.dueAt <= now }
 }
 
 /**
@@ -120,14 +124,26 @@ object TrainingStore {
     private fun loadLocked(context: Context): TrainingData {
         _data.value?.let { return it }
         val f = file(context)
-        val d = if (f.isFile) runCatching { json.decodeFromString(TrainingData.serializer(), f.readText()) }.getOrNull() ?: TrainingData() else TrainingData()
+        val d = (if (f.isFile) runCatching { json.decodeFromString(TrainingData.serializer(), f.readText()) }.getOrNull() ?: TrainingData() else TrainingData())
+            .let(::classifyExercises)
         _data.value = d
         return d
     }
 
+    /** Difficoltà degli esercizi che non l'hanno ancora (salvati prima, o arrivati dal server).
+     * Quelli con una linea troppo corta restano da classificare: li completa l'analisi in
+     * background ricalcolando la linea con il motore. */
+    fun classifyExercises(d: TrainingData): TrainingData {
+        if (d.exercises.none { it.difficulty == null && it.bestLine.size >= 3 }) return d
+        return d.copy(exercises = d.exercises.map { e ->
+            if (e.difficulty != null || e.bestLine.size < 3) e
+            else e.copy(difficulty = Combination.classify(e.fen, e.bestLine)?.level?.name ?: NOT_COMBINATION)
+        })
+    }
+
     suspend fun update(context: Context, transform: (TrainingData) -> TrainingData): TrainingData = mutex.withLock {
         withContext(Dispatchers.IO) {
-            val next = trim(transform(loadLocked(context)))
+            val next = trim(classifyExercises(transform(loadLocked(context))))
             val f = file(context)
             f.parentFile?.mkdirs()
             val tmp = File(f.parentFile, "data.json.tmp")

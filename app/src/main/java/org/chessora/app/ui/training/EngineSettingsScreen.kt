@@ -59,6 +59,7 @@ import org.chessora.app.training.TimeSlot
 import org.chessora.app.training.TrainingScheduler
 import org.chessora.app.training.TrainingSettings
 import org.chessora.app.training.TrainingStore
+import org.chessora.app.training.combinations
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -102,7 +103,7 @@ fun EngineSettingsScreen() {
                 val d = data
                 Text("Stato", fontWeight = FontWeight.Bold)
                 Text("Partite analizzate: ${d?.games?.size ?: 0}" + (if (queued > 0) " · in coda: $queued" else ""))
-                Text("Esercizi: ${d?.exercises?.size ?: 0} (da ripassare oggi: ${d?.dueExercises()?.size ?: 0})")
+                Text("Esercizi (combinazioni): ${d?.exercises?.combinations()?.size ?: 0} (da ripassare oggi: ${d?.dueExercises()?.size ?: 0})")
                 d?.lastRunAt?.let {
                     Text(
                         "Ultima analisi: ${SimpleDateFormat("d MMM HH:mm", Locale.ITALIAN).format(Date(it))}" + (d.lastRunMessage?.let { m -> " · $m" } ?: ""),

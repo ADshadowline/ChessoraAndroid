@@ -41,6 +41,8 @@ import java.util.Locale
 import org.chessora.app.training.AnalyzedGame
 import org.chessora.app.training.LichessPuzzles
 import org.chessora.app.training.PHASE_LABELS
+import org.chessora.app.training.combinations
+import org.chessora.app.training.level
 import org.chessora.app.training.TrainingSettings
 import org.chessora.app.training.TrainingStore
 import org.chessora.app.ui.analysis.MoveJudgement
@@ -74,7 +76,8 @@ fun TrainingHomeScreen(
 
         val games = d?.games.orEmpty().sortedByDescending { it.playedAt }
         val due = d?.dueExercises().orEmpty()
-        val exercises = d?.exercises.orEmpty()
+        // Solo le combinazioni: le semplici prese di pezzi in presa non contano come esercizi.
+        val exercises = androidx.compose.runtime.remember(d?.exercises) { d?.exercises.orEmpty().combinations() }
 
         if (!settings.enabled && games.isEmpty()) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
@@ -111,6 +114,11 @@ fun TrainingHomeScreen(
                             "Dove sbagli: " + PHASE_LABELS.entries.joinToString(" · ") { (k, label) -> "$label ${byPhase[k] ?: 0}" },
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(top = 4.dp),
+                        )
+                        val byLevel = exercises.groupingBy { it.level() }.eachCount()
+                        Text(
+                            "Combinazioni: " + org.chessora.app.training.ExerciseLevel.entries.joinToString(" · ") { "${it.label} ${byLevel[it] ?: 0}" },
+                            style = MaterialTheme.typography.bodySmall,
                         )
                     }
                     if ((d?.puzzlesSolved ?: 0) + (d?.puzzlesFailed ?: 0) > 0) {

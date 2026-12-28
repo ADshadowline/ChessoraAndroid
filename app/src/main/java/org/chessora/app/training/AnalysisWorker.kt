@@ -143,6 +143,30 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     append('.')
                 }
             }
+            // Esercizi senza difficoltà (linea del motore troppo corta, es. da analisi condivise):
+            // si ricalcola la linea per capire se sono combinazioni e quanto sono difficili.
+            val toClassify = TrainingStore.load(app).exercises
+                .filter { it.difficulty == null }
+                .sortedByDescending { it.playedAt }
+                .take(CLASSIFY_PER_RUN)
+            var classified = 0
+            for (ex in toClassify) {
+                if (isStopped || System.currentTimeMillis() - started > budget) break
+                if (!engine.isRunning) {
+                    if (!EngineNetworks.isReady(app)) EngineNetworks.download(app) { }
+                    engine.start(threads = 2, hashMb = 64)
+                }
+                val line = engine.analyse(ex.fen, settings.depth.depth, null, 1).lines.firstOrNull()?.pv.orEmpty().take(12)
+                val level = Combination.classify(ex.fen, line)?.level?.name ?: NOT_COMBINATION
+                TrainingStore.update(app) { d ->
+                    d.copy(
+                        exercises = d.exercises.map { if (it.id == ex.id) it.copy(bestLine = line.ifEmpty { it.bestLine }, difficulty = level) else it },
+                        dirtyExercises = (d.dirtyExercises + ex.id).distinct(),
+                    )
+                }
+                classified++
+            }
+            if (classified > 0) TrainingSync.push(app)
         } catch (e: CancellationException) {
             message = if (analyzed > 0) "Analizzate $analyzed partite (interrotto)." else "Analisi interrotta."
             throw e
@@ -238,6 +262,8 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
         const val KEY_FORCED = "forced"
         const val PROGRESS_DONE = "done"
         private const val LOOKUP_CHUNK = 300
+        /** Esercizi da classificare (ricalcolando la linea) a ogni esecuzione. */
+        private const val CLASSIFY_PER_RUN = 60
         private const val SYNC_EVERY = 10
         const val PROGRESS_TOTAL = "total"
         const val EXTRA_OPEN_TRAINING = "open_training"

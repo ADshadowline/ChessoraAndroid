@@ -163,7 +163,8 @@ object GameAnalyzer {
             val line = r.lines.firstOrNull()
             evals[i] = line?.toWhiteEval(fen) ?: terminalEval(fen)
             best[i] = r.bestMove
-            pvs[i] = line?.pv.orEmpty().take(8)
+            // Linea lunga abbastanza da riconoscere le combinazioni (vedi Combination).
+            pvs[i] = line?.pv.orEmpty().take(12)
         }
         val (analyzed, exercises) = build(game, positions, san, evals, best, pvs, depth)
         return Triple(analyzed, exercises, SharedEvals.of(evals, best))
@@ -216,7 +217,12 @@ object GameAnalyzer {
             val before = evals[j.ply - 1] ?: return@mapNotNull null
             val after = evals[j.ply] ?: return@mapNotNull null
             val bestPct = moverPct(before, j.whiteMoved)
+            val line = pvs[j.ply - 1].ifEmpty { listOf(bestUci) }
+            // Solo le combinazioni: niente esercizi per la semplice presa di un pezzo in presa.
+            // Con una linea troppo corta (analisi condivisa) la classifica arriva dopo.
+            val difficulty = if (line.size >= 3) (Combination.classify(fen, line)?.level?.name ?: return@mapNotNull null) else null
             Exercise(
+                difficulty = difficulty,
                 id = "${game.key}#${j.ply}",
                 gameKey = game.key,
                 opponent = game.opponent,
@@ -227,7 +233,7 @@ object GameAnalyzer {
                 playedUci = played,
                 bestUci = bestUci,
                 bestSan = sanOf(fen, bestUci) ?: bestUci,
-                bestLine = pvs[j.ply - 1].ifEmpty { listOf(bestUci) },
+                bestLine = line,
                 judgement = j.judgement.name,
                 lossPct = bestPct - moverPct(after, j.whiteMoved),
                 bestPct = bestPct,
